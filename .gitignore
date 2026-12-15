@@ -2,3 +2,5 @@ node_modules/
 pharma_crm.db
 .vercel/
 .env
+
+.vercel
