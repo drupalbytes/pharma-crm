@@ -1,0 +1,2115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>PharmaSync CRM - Enterprise Pharma ERP, MTP & Geofence Suite</title>
+  <link rel="icon" type="image/png" href="/pharmasync-logo.png" />
+  <link rel="apple-touch-icon" href="/pharmasync-logo.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    @media print {
+      body * { visibility: hidden; }
+      #print-modal, #print-modal * { visibility: visible; }
+      #print-modal { position: absolute; left: 0; top: 0; width: 100%; background: white; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans antialiased">
+
+  <!-- LOGIN GREETING TOAST BANNER -->
+  <div id="greeting-toast" class="fixed top-16 md:top-5 left-3 right-3 sm:left-auto sm:right-5 z-50 hidden transform transition-all duration-300">
+    <div class="bg-gradient-to-r from-teal-800 to-emerald-700 text-white px-4 py-3 sm:px-5 sm:py-3.5 rounded-2xl shadow-2xl border border-teal-400/40 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <span id="greeting-icon" class="text-2xl flex-shrink-0">👋</span>
+        <div class="min-w-0">
+          <p id="greeting-text" class="font-extrabold text-xs sm:text-sm tracking-wide truncate"></p>
+          <p class="text-[11px] text-teal-100 truncate">Welcome back to PharmaSync CRM</p>
+        </div>
+      </div>
+      <button onclick="document.getElementById('greeting-toast').classList.add('hidden')" class="text-teal-200 hover:text-white text-xs font-bold p-1 flex-shrink-0">✕</button>
+    </div>
+  </div>
+
+  <!-- LOGIN SCREEN -->
+  <div id="login-screen" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-teal-950 via-teal-900 to-slate-900 p-3 sm:p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-xl w-full p-5 sm:p-8">
+      <div class="text-center mb-5 sm:mb-6">
+        <img src="/pharmasync-logo.png" alt="PharmaSync CRM" class="h-12 sm:h-14 mx-auto mb-2 object-contain" />
+        <span class="px-3 py-1 rounded-full bg-teal-100 text-teal-800 text-[11px] sm:text-xs font-bold uppercase tracking-wider">Enterprise Pharma Suite</span>
+      </div>
+
+      <form id="login-form" class="space-y-4 text-sm">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Username</label>
+          <div class="relative">
+            <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" />
+              </svg>
+            </span>
+            <input required id="login-user" placeholder="Enter username" class="w-full border border-slate-300 pl-10 pr-3 py-2.5 rounded-lg focus:ring-2 focus:ring-teal-600 outline-none text-base sm:text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Password</label>
+          <div class="relative">
+            <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd" />
+              </svg>
+            </span>
+            <input required id="login-pass" type="password" value="1234" class="w-full border border-slate-300 pl-10 pr-3 py-2.5 rounded-lg focus:ring-2 focus:ring-teal-600 outline-none text-base sm:text-sm" />
+          </div>
+        </div>
+        <button type="submit" class="w-full bg-teal-700 text-white py-3 rounded-lg font-semibold hover:bg-teal-800 transition shadow">Sign In to Portal</button>
+      </form>
+
+      <div class="mt-6 pt-5 border-t text-xs text-slate-600">
+        <p class="font-bold text-slate-700 mb-2.5 text-center">One-Click Role Demo Login (Password: 1234)</p>
+        <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+          <button onclick="quickLogin('admin')" class="p-2 bg-slate-900 text-white hover:bg-slate-800 rounded-lg text-center transition">
+            <span class="block font-bold">Admin</span>
+            <span class="text-[9px] text-slate-300">MD / HQ</span>
+          </button>
+          <button onclick="quickLogin('nsm_alok')" class="p-2 bg-amber-50 hover:bg-amber-100 border border-amber-300 rounded-lg text-center transition">
+            <span class="block font-bold text-amber-900">NSM</span>
+            <span class="text-[9px] text-amber-700">VP / Senior</span>
+          </button>
+          <button onclick="quickLogin('zsm_rajesh')" class="p-2 bg-purple-50 hover:bg-purple-100 border border-purple-200 rounded-lg text-center transition">
+            <span class="block font-bold text-purple-900">ZSM</span>
+            <span class="text-[9px] text-purple-700">Zone Head</span>
+          </button>
+          <button onclick="quickLogin('rsm_sanjay')" class="p-2 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 rounded-lg text-center transition">
+            <span class="block font-bold text-indigo-900">RSM</span>
+            <span class="text-[9px] text-indigo-700">Region</span>
+          </button>
+          <button onclick="quickLogin('asm_vikash')" class="p-2 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-lg text-center transition">
+            <span class="block font-bold text-blue-900">ASM</span>
+            <span class="text-[9px] text-blue-700">Area Mgr</span>
+          </button>
+          <button onclick="quickLogin('mr_amit')" class="p-2 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg text-center transition">
+            <span class="block font-bold text-emerald-900">MR</span>
+            <span class="text-[9px] text-emerald-700">Field Rep</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN CRM APP -->
+  <div id="app-shell" class="min-h-screen flex flex-col md:flex-row hidden">
+
+    <!-- MOBILE STICKY TOP HEADER -->
+    <header class="md:hidden sticky top-0 z-30 bg-teal-950 text-white px-3.5 py-2.5 flex items-center justify-between shadow-md border-b border-teal-900">
+      <div class="flex items-center gap-2.5">
+        <button onclick="toggleMobileSidebar(true)" aria-label="Open Menu" class="p-2 rounded-lg bg-teal-900 hover:bg-teal-800 text-white font-bold text-base leading-none">
+          ☰
+        </button>
+        <div class="bg-white rounded-lg px-2 py-1 flex items-center">
+          <img src="/pharmasync-logo.png" alt="PharmaSync CRM" class="h-6 object-contain" />
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="mobile-top-role" class="px-2 py-0.5 rounded bg-teal-800 text-teal-200 text-[10px] font-bold"></span>
+        <button onclick="openProfileModal()" class="flex items-center gap-1.5 bg-teal-900 px-2 py-1 rounded-full border border-teal-700">
+          <img id="mobile-top-avatar" src="" alt="Profile" class="w-6 h-6 rounded-full bg-white" />
+          <span class="text-[11px] font-semibold">Profile</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- MOBILE SIDEBAR BACKDROP -->
+    <div id="mobile-sidebar-backdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-black/60 z-40 hidden md:hidden"></div>
+
+    <!-- SIDEBAR (Slide-over Drawer on Mobile, Fixed Column on Desktop) -->
+    <aside id="app-sidebar" class="fixed inset-y-0 left-0 z-50 w-72 md:w-64 bg-teal-950 text-white flex-shrink-0 flex flex-col justify-between transform -translate-x-full md:translate-x-0 md:static transition-transform duration-200 ease-in-out overflow-y-auto">
+      <div>
+        <div class="p-4 sm:p-5 border-b border-teal-900">
+          <div class="flex items-center justify-between gap-2">
+            <div class="bg-white rounded-xl p-1.5 flex-1 flex items-center justify-center shadow-sm">
+              <img src="/pharmasync-logo.png" alt="PharmaSync CRM" class="h-8 object-contain" />
+            </div>
+            <button onclick="toggleMobileSidebar(false)" class="md:hidden p-2 rounded-lg bg-teal-900 text-teal-200 hover:text-white text-xs font-bold">✕</button>
+          </div>
+          <p class="text-[10px] text-teal-300 text-center mt-1.5 tracking-wide">Field, MTP &amp; GST Billing Suite</p>
+
+          <!-- User Profile Card -->
+          <div class="mt-4 bg-teal-900/90 border border-teal-800 p-3 rounded-xl flex items-center gap-3">
+            <img id="sidebar-avatar" src="" alt="Profile" class="w-11 h-11 rounded-full border-2 border-teal-400 bg-white flex-shrink-0" />
+            <div class="min-w-0">
+              <p id="user-display-name" class="font-bold text-white text-xs truncate"></p>
+              <p id="user-display-role" class="text-teal-300 text-[10px] truncate mt-0.5"></p>
+              <button onclick="openProfileModal(); toggleMobileSidebar(false);" class="mt-1.5 px-3 py-0.5 rounded-full bg-sky-500 hover:bg-sky-400 text-white text-[10px] font-bold shadow-sm transition">
+                View Profile
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <nav class="p-3 space-y-1 text-sm">
+          <button data-tab="dashboard" data-roles="Admin,NSM,ZSM,RSM,ASM" onclick="showTab('dashboard')" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-lg hover:bg-teal-900 transition">📊 1. Executive Dashboard</button>
+          <button data-tab="inventory" data-roles="Admin,NSM,ZSM,RSM,ASM" onclick="showTab('inventory')" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-lg hover:bg-teal-900 transition">💊 2. Product &amp; Batch Stock</button>
+          <button data-tab="parties" data-roles="Admin,NSM,ZSM,RSM,ASM,MR" onclick="showTab('parties')" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-lg hover:bg-teal-900 transition">🏥 3. Doctor &amp; Chemist Master</button>
+          <button data-tab="edetailing" data-roles="Admin,NSM,ZSM,RSM,ASM,MR" onclick="showTab('edetailing')" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-lg bg-teal-900/70 border border-teal-700/70 hover:bg-teal-800 transition font-medium text-teal-100">📱 4. E-Detailing (Visual Aid)</button>
+          <button data-tab="dcr" data-roles="Admin,NSM,ZSM,RSM,ASM,MR" onclick="showTab('dcr')" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-lg hover:bg-teal-900 transition">📍 5. MR 10m Geofence DCR</button>
+          <button data-tab="tp" data-roles="Admin,NSM,ZSM,RSM,ASM,MR" onclick="showTab('tp')" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-lg hover:bg-teal-900 transition">🗓️ 6. Monthly Tour Plan (TP)</button>
+          <button data-tab="attendance" data-roles="Admin,NSM,ZSM,RSM,ASM,MR" onclick="showTab('attendance')" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-lg hover:bg-teal-900 transition">🕒 7. Attendance &amp; Leaves</button>
+          <button data-tab="orders" data-roles="Admin,NSM,ZSM,RSM,ASM" onclick="showTab('orders')" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-lg hover:bg-teal-900 transition">🧾 8. Multi-Item GST Billing</button>
+          <button data-tab="payments" data-roles="Admin,NSM,ZSM" onclick="showTab('payments')" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-lg hover:bg-teal-900 transition">💰 9. Payment &amp; Party Ledger</button>
+          <button data-tab="users" data-roles="Admin,NSM,ZSM,RSM" onclick="showTab('users')" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-lg hover:bg-teal-900 transition">👥 10. Senior &amp; Field Hierarchy</button>
+        </nav>
+      </div>
+      <div class="p-4 border-t border-teal-900">
+        <button onclick="logout()" class="w-full bg-rose-600 hover:bg-rose-700 text-white py-2.5 rounded-lg text-xs font-semibold transition">Logout / Switch Role</button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 min-w-0 p-3.5 sm:p-6 overflow-x-hidden">
+
+      <!-- TAB 1: EXECUTIVE DASHBOARD -->
+      <section id="tab-dashboard" class="tab-section hidden space-y-5 sm:space-y-6">
+        <div class="bg-gradient-to-r from-teal-900 via-teal-800 to-emerald-800 text-white p-4 sm:p-6 rounded-2xl shadow-md flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+          <div>
+            <p class="text-[11px] sm:text-xs uppercase tracking-widest text-teal-200 font-semibold">Live Commercial &amp; Field Telemetry</p>
+            <h2 id="dash-greeting-title" class="text-xl sm:text-2xl md:text-3xl font-extrabold mt-1">PharmaSync Executive Command Center</h2>
+            <p id="dash-welcome-sub" class="text-xs text-teal-100 mt-1"></p>
+          </div>
+          <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 w-full lg:w-auto">
+            <button onclick="showTab('edetailing')" class="bg-sky-400 text-slate-950 px-3 py-2 rounded-lg text-xs font-bold shadow hover:bg-sky-300 text-center">
+              📱 E-Detailing
+            </button>
+            <button onclick="showTab('tp')" class="bg-amber-400 text-slate-950 px-3 py-2 rounded-lg text-xs font-bold shadow hover:bg-amber-300 text-center">
+              🗓️ Pending TPs (<span id="badge-pending-tp">0</span>)
+            </button>
+            <button onclick="showTab('attendance')" class="bg-white text-teal-900 px-3 py-2 rounded-lg text-xs font-bold shadow hover:bg-teal-50 text-center">
+              🕒 Leaves (<span id="badge-pending-lv">0</span>)
+            </button>
+            <button onclick="showTab('orders')" class="bg-teal-700 border border-teal-500 text-white px-3 py-2 rounded-lg text-xs font-bold hover:bg-teal-600 text-center">
+              + New GST Bill
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+          <div class="bg-white p-4 sm:p-5 rounded-xl shadow-sm border border-slate-200/80">
+            <div class="flex justify-between items-start gap-2">
+              <div class="min-w-0">
+                <p class="text-[11px] sm:text-xs font-semibold text-slate-500 uppercase truncate">Stock Units</p>
+                <p id="stat-stock" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">0</p>
+                <p id="stat-sku-count" class="text-[11px] text-teal-600 font-medium mt-1">7 Active SKUs</p>
+              </div>
+              <span class="p-2 bg-teal-50 text-teal-700 rounded-lg text-base sm:text-lg flex-shrink-0">💊</span>
+            </div>
+          </div>
+
+          <div class="bg-white p-4 sm:p-5 rounded-xl shadow-sm border border-slate-200/80">
+            <div class="flex justify-between items-start gap-2">
+              <div class="min-w-0">
+                <p class="text-[11px] sm:text-xs font-semibold text-slate-500 uppercase truncate">Billed Sales</p>
+                <p id="stat-sales" class="text-xl sm:text-2xl font-extrabold text-indigo-700 mt-1 truncate">₹0</p>
+                <p id="stat-inv-count" class="text-[11px] text-slate-500 font-medium mt-1">0 GST Invoices</p>
+              </div>
+              <span class="p-2 bg-indigo-50 text-indigo-700 rounded-lg text-base sm:text-lg flex-shrink-0">📈</span>
+            </div>
+          </div>
+
+          <div class="bg-white p-4 sm:p-5 rounded-xl shadow-sm border border-slate-200/80">
+            <div class="flex justify-between items-start gap-2">
+              <div class="min-w-0">
+                <p class="text-[11px] sm:text-xs font-semibold text-slate-500 uppercase truncate">Collected</p>
+                <p id="stat-collected" class="text-xl sm:text-2xl font-extrabold text-emerald-600 mt-1 truncate">₹0</p>
+                <p id="stat-recovery-rate" class="text-[11px] text-emerald-700 font-medium mt-1">0% Recovery</p>
+              </div>
+              <span class="p-2 bg-emerald-50 text-emerald-700 rounded-lg text-base sm:text-lg flex-shrink-0">💰</span>
+            </div>
+          </div>
+
+          <div class="bg-white p-4 sm:p-5 rounded-xl shadow-sm border border-slate-200/80">
+            <div class="flex justify-between items-start gap-2">
+              <div class="min-w-0">
+                <p class="text-[11px] sm:text-xs font-semibold text-slate-500 uppercase truncate">Market Due</p>
+                <p id="stat-pending" class="text-xl sm:text-2xl font-extrabold text-rose-600 mt-1 truncate">₹0</p>
+                <p class="text-[11px] text-rose-600 font-medium mt-1">Receivables Due</p>
+              </div>
+              <span class="p-2 bg-rose-50 text-rose-700 rounded-lg text-base sm:text-lg flex-shrink-0">⏳</span>
+            </div>
+          </div>
+
+          <div class="col-span-2 lg:col-span-1 bg-white p-4 sm:p-5 rounded-xl shadow-sm border border-slate-200/80">
+            <div class="flex justify-between items-start gap-2">
+              <div class="min-w-0">
+                <p class="text-[11px] sm:text-xs font-semibold text-slate-500 uppercase truncate">Geo-Verified Calls</p>
+                <p id="stat-visits" class="text-xl sm:text-2xl font-extrabold text-blue-700 mt-1">0</p>
+                <p class="text-[11px] text-blue-600 font-medium mt-1">10m Geofence Passed</p>
+              </div>
+              <span class="p-2 bg-blue-50 text-blue-700 rounded-lg text-base sm:text-lg flex-shrink-0">📍</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+          <div class="bg-white p-4 sm:p-5 rounded-xl shadow-sm border border-slate-200/80">
+            <div class="flex justify-between items-center mb-4">
+              <h3 class="font-bold text-slate-800 text-sm sm:text-base">Product-Wise Live Inventory &amp; PTR Value</h3>
+              <span class="text-xs text-teal-700 font-semibold">Formulations</span>
+            </div>
+            <div id="dash-product-bars" class="space-y-3 text-xs"></div>
+          </div>
+
+          <div class="bg-white p-4 sm:p-5 rounded-xl shadow-sm border border-slate-200/80">
+            <div class="flex justify-between items-center mb-4">
+              <h3 class="font-bold text-slate-800 text-sm sm:text-base">Stockist &amp; Chemist Collection Health</h3>
+              <span class="text-xs text-indigo-700 font-semibold">Live Ledger</span>
+            </div>
+            <div id="dash-party-bars" class="space-y-3.5 text-xs"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+          <div class="bg-white p-4 sm:p-5 rounded-xl shadow-sm border border-slate-200/80">
+            <h3 class="font-bold text-slate-800 mb-3 text-sm sm:text-base">⚠️ Near-Expiry Batch Alerts (Within 90 Days)</h3>
+            <div id="expiry-alerts" class="space-y-2 text-xs"></div>
+          </div>
+
+          <div class="bg-white p-4 sm:p-5 rounded-xl shadow-sm border border-slate-200/80">
+            <h3 class="font-bold text-slate-800 mb-3 text-sm sm:text-base">📍 Recent 10m Geofence MR Check-Ins</h3>
+            <div id="dash-recent-dcr" class="space-y-2.5 text-xs"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: INVENTORY -->
+      <section id="tab-inventory" class="tab-section hidden space-y-5">
+        <h2 class="text-xl sm:text-2xl font-bold">Product &amp; Batch Inventory</h2>
+        <form id="form-product" data-senior-only="true" class="bg-white p-4 rounded-xl shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-sm border border-slate-200">
+          <input required name="name" placeholder="Medicine Name" class="border p-2.5 rounded-lg" />
+          <input required name="salt" placeholder="Generic Salt" class="border p-2.5 rounded-lg" />
+          <input required name="hsn_code" value="3004" placeholder="HSN Code" class="border p-2.5 rounded-lg" />
+          <input required name="batch_no" placeholder="Batch No." class="border p-2.5 rounded-lg" />
+          <input required name="expiry_date" type="date" class="border p-2.5 rounded-lg" />
+          <input required name="mrp" type="number" step="0.01" placeholder="MRP (₹)" class="border p-2.5 rounded-lg" />
+          <input required name="ptr" type="number" step="0.01" placeholder="PTR Rate (₹)" class="border p-2.5 rounded-lg" />
+          <select name="gst_percent" class="border p-2.5 rounded-lg">
+            <option value="12">GST 12%</option>
+            <option value="5">GST 5%</option>
+            <option value="18">GST 18%</option>
+          </select>
+          <input required name="stock_qty" type="number" placeholder="Opening Stock Qty" class="border p-2.5 rounded-lg" />
+          <button type="submit" class="bg-teal-700 text-white py-2.5 rounded-lg font-semibold hover:bg-teal-800">+ Add Batch</button>
+        </form>
+        <div class="bg-white rounded-xl shadow-sm table-wrap border border-slate-200">
+          <table class="w-full min-w-[760px] text-sm text-left">
+            <thead class="bg-slate-200 text-slate-700 whitespace-nowrap">
+              <tr>
+                <th class="p-3">Medicine &amp; Salt</th>
+                <th class="p-3">HSN / Batch</th>
+                <th class="p-3">Expiry</th>
+                <th class="p-3">MRP / PTR</th>
+                <th class="p-3">GST</th>
+                <th class="p-3">Stock</th>
+                <th class="p-3">Action</th>
+              </tr>
+            </thead>
+            <tbody id="table-products" class="divide-y"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 3: DOCTOR, CHEMIST & STOCKIST MASTER -->
+      <section id="tab-parties" class="tab-section hidden space-y-5">
+        <h2 class="text-xl sm:text-2xl font-bold">Doctor, Chemist &amp; Stockist Master (Geo-Tagged)</h2>
+        <form id="form-party" data-senior-only="true" class="bg-white p-4 rounded-xl shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm border border-slate-200">
+          <select id="party-type-select" name="type" onchange="toggleDoctorMappingFields()" class="border p-2.5 rounded-lg font-medium">
+            <option value="Doctor">Doctor</option>
+            <option value="Chemist">Chemist</option>
+            <option value="Stockist">Stockist</option>
+          </select>
+          <input required name="name" placeholder="Doctor / Firm Name" class="border p-2.5 rounded-lg" />
+          <input required name="area" placeholder="Area / Territory" class="border p-2.5 rounded-lg" />
+          <input required name="contact" placeholder="Mobile Number" class="border p-2.5 rounded-lg" />
+          <input name="specialty_or_gst" placeholder="Specialty (for Dr.) or GSTIN" class="border p-2.5 rounded-lg" />
+          <input name="dl_no" placeholder="Drug License No." class="border p-2.5 rounded-lg" />
+
+          <select id="map-chemist-select" name="mapped_chemist_id" class="sm:col-span-2 border p-2.5 rounded-lg bg-amber-50/50">
+            <option value="">Map Nearby Chemist (Optional)</option>
+          </select>
+
+          <input required id="party-lat" name="latitude" placeholder="Tagged Latitude" class="border p-2.5 rounded-lg bg-slate-50 font-mono text-xs" />
+          <input required id="party-lng" name="longitude" placeholder="Tagged Longitude" class="border p-2.5 rounded-lg bg-slate-50 font-mono text-xs" />
+          <button type="button" onclick="fillCurrentGPSForParty()" class="bg-blue-600 text-white py-2.5 rounded-lg font-medium hover:bg-blue-700">
+            📍 Capture Current GPS
+          </button>
+          <button type="submit" class="bg-teal-700 text-white py-2.5 rounded-lg font-medium hover:bg-teal-800">
+            + Save Geo-Tagged Record
+          </button>
+        </form>
+
+        <div class="bg-white rounded-xl shadow-sm table-wrap border border-slate-200">
+          <table class="w-full min-w-[880px] text-sm text-left">
+            <thead class="bg-slate-200 text-slate-700 whitespace-nowrap">
+              <tr>
+                <th class="p-3.5">Dr. with Phone Number &amp; Specialty</th>
+                <th class="p-3.5">Mapped Chemist / Wholesale Stockist (Phone &amp; GST No.)</th>
+                <th class="p-3.5">Area</th>
+                <th class="p-3.5">Tagged Coordinates</th>
+                <th class="p-3.5">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="table-parties" class="divide-y"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 4: MR 10M GEOFENCE DCR -->
+      <section id="tab-dcr" class="tab-section hidden space-y-5">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold">MR 10-Meter Geofence Call Reporting</h2>
+            <p class="text-xs text-slate-500 mt-0.5">MR must be within 10 meters of the Doctor/Chemist's tagged location and select detailed products.</p>
+          </div>
+          <button type="button" onclick="captureGPS()" class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-lg text-xs font-semibold">
+            📍 Refresh Live GPS
+          </button>
+        </div>
+
+        <div id="gps-banner" class="bg-amber-50 border border-amber-300 text-amber-900 p-3 rounded-xl text-xs flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+          <span id="gps-status-text">📡 Acquiring live GPS coordinates...</span>
+          <span id="distance-live-badge" class="font-bold px-2.5 py-1 rounded bg-white border">Select Doctor/Chemist to check distance</span>
+        </div>
+
+        <form id="form-dcr" class="bg-white p-4 sm:p-5 rounded-xl shadow-sm border border-slate-200 space-y-4 text-sm">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <input required id="dcr-mr-name" name="mr_name" placeholder="MR Name" class="border p-2.5 rounded-lg bg-slate-50" />
+            <select required id="dcr-party-select" name="party_id" onchange="updateLiveDistanceCheck()" class="border p-2.5 rounded-lg"></select>
+            <input required name="visit_date" type="date" class="border p-2.5 rounded-lg" />
+            <input name="samples_given" placeholder="Physician Samples / Gifts Issued" class="border p-2.5 rounded-lg" />
+          </div>
+
+          <div class="border border-teal-200 bg-teal-50/40 rounded-xl p-3.5 sm:p-4">
+            <div class="flex flex-wrap justify-between items-center mb-3 gap-2">
+              <div>
+                <h3 class="font-bold text-teal-950 text-sm">📖 Product Visual Aid &amp; Detailing Catalogue</h3>
+                <p class="text-[11px] text-slate-600">Doctor ko jin-jin products ki detailing ki gayi hai, un par click karke select karein:</p>
+              </div>
+              <span id="detailing-count-badge" class="px-2.5 py-1 rounded-full bg-teal-700 text-white text-xs font-bold">0 Selected</span>
+            </div>
+            <div id="dcr-catalogue-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+          </div>
+
+          <input type="hidden" id="dcr-lat" name="latitude" />
+          <input type="hidden" id="dcr-lng" name="longitude" />
+          <input type="hidden" id="dcr-acc" name="gps_accuracy" />
+
+          <input required name="remarks" placeholder="Call Discussion / Doctor Prescription Feedback" class="w-full border p-2.5 rounded-lg" />
+
+          <button type="submit" id="btn-submit-dcr" class="w-full bg-teal-700 text-white py-3 rounded-lg font-semibold hover:bg-teal-800 shadow">
+            📍 Verify 10m Geofence &amp; Submit Detailed DCR
+          </button>
+        </form>
+
+        <div class="bg-white rounded-xl shadow-sm table-wrap border border-slate-200">
+          <table class="w-full min-w-[900px] text-sm text-left">
+            <thead class="bg-slate-200 whitespace-nowrap">
+              <tr>
+                <th class="p-3">Date &amp; Time</th>
+                <th class="p-3">MR Name</th>
+                <th class="p-3">Visited Doctor / Chemist</th>
+                <th class="p-3">Geofence Check</th>
+                <th class="p-3">Detailed Products</th>
+                <th class="p-3">Samples Given</th>
+                <th class="p-3">Remarks</th>
+                <th class="p-3">Action</th>
+              </tr>
+            </thead>
+            <tbody id="table-dcr" class="divide-y"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 5: SEPARATE E-DETAILING VISUAL AID MENU -->
+      <section id="tab-edetailing" class="tab-section hidden space-y-5">
+        <div class="bg-gradient-to-r from-sky-900 via-teal-900 to-emerald-900 text-white p-4 sm:p-6 rounded-2xl shadow-md flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-full bg-sky-400/20 border border-sky-300/30 text-sky-200 text-[11px] font-bold uppercase">Digital Visual Aid • CLM</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold mt-1">📱 E-Detailing Product Visual Aid</h2>
+            <p class="text-xs text-teal-100 mt-1">Kisi bhi product card par click karke Doctor ko uske 3 clinical &amp; brand slides (Next / Prev) dikhayein.</p>
+          </div>
+          <div class="text-xs bg-white/10 px-3.5 py-2 rounded-xl border border-white/20 whitespace-nowrap">
+            Total Brands: <strong id="edetail-total-count">7</strong>
+          </div>
+        </div>
+
+        <div id="edetailing-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5"></div>
+      </section>
+
+      <!-- TAB 6: MONTHLY TOUR PLAN -->
+      <section id="tab-tp" class="tab-section hidden space-y-5">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold">Monthly Tour Plan (MTP / TP) &amp; Manager Approval</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Click any date on the monthly calendar (1st to Month-End) to schedule or inspect tour plans.</p>
+        </div>
+
+        <form id="form-tp" class="bg-white p-4 rounded-xl shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 text-sm border border-slate-200 transition">
+          <input required id="tp-staff-name" name="staff_name" placeholder="Staff Name" class="border p-2.5 rounded-lg bg-slate-50" />
+          <input required id="tp-role" name="role" placeholder="Role" class="border p-2.5 rounded-lg bg-slate-50" />
+          <input required id="tp-plan-month" name="plan_month" type="month" value="2026-12" onchange="syncCalendarMonth(this.value)" class="border p-2.5 rounded-lg" />
+          <input required id="tp-tour-date" name="tour_date" type="date" class="border p-2.5 rounded-lg font-semibold text-teal-900" />
+
+          <select name="station_type" class="border p-2.5 rounded-lg font-medium">
+            <option value="HQ">HQ (Headquarters)</option>
+            <option value="Ex-HQ">Ex-HQ (Up to 50 km)</option>
+            <option value="Outstation">Outstation (Night Stay)</option>
+            <option value="Office Meeting">Office Meeting / Cycle Meeting</option>
+          </select>
+
+          <select name="transport_mode" class="border p-2.5 rounded-lg font-medium">
+            <option value="Bike">🏍️ Bike / Two-Wheeler</option>
+            <option value="Bus">🚌 Bus</option>
+            <option value="Train">🚆 Train</option>
+            <option value="Aeroplane">✈️ Aeroplane / Flight</option>
+            <option value="Car / Cab">🚗 Car / Cab</option>
+            <option value="Local / Auto">🛺 Local / Auto</option>
+          </select>
+
+          <input required id="tp-route-input" name="route_area" placeholder="Route / Territory / Office Location" class="sm:col-span-2 lg:col-span-2 border p-2.5 rounded-lg" />
+          <input required name="planned_doctors" placeholder="Planned Doctors / Chemists or Meeting Agenda" class="sm:col-span-2 lg:col-span-3 border p-2.5 rounded-lg" />
+          <button type="submit" class="sm:col-span-2 lg:col-span-1 bg-teal-700 text-white py-2.5 rounded-lg font-semibold hover:bg-teal-800">+ Submit TP</button>
+        </form>
+
+        <!-- Scrollable Responsive Calendar Wrapper -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="p-3.5 sm:p-4 bg-teal-950 text-white flex flex-col sm:flex-row justify-between items-center gap-3">
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="changeCalMonth(-1)" class="px-2.5 py-1.5 rounded bg-teal-800 hover:bg-teal-700 text-xs font-bold">◀ Prev</button>
+              <h3 id="cal-month-title" class="text-sm sm:text-base font-extrabold tracking-wide min-w-[140px] text-center">December 2026</h3>
+              <button type="button" onclick="changeCalMonth(1)" class="px-2.5 py-1.5 rounded bg-teal-800 hover:bg-teal-700 text-xs font-bold">Next ▶</button>
+            </div>
+
+            <div class="flex items-center gap-3 text-xs w-full sm:w-auto justify-between sm:justify-end">
+              <select id="cal-staff-filter" onchange="renderTPCalendar()" class="bg-teal-900 border border-teal-700 text-white px-2.5 py-1.5 rounded text-xs w-full sm:w-auto">
+                <option value="ALL">All Field Staff</option>
+              </select>
+              <span class="hidden lg:inline text-teal-200">Click any date to add TP</span>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <div class="min-w-[680px]">
+              <div class="grid grid-cols-7 bg-slate-200 text-slate-700 text-xs font-bold text-center border-b">
+                <div class="py-2 text-rose-700">Sun</div>
+                <div class="py-2">Mon</div>
+                <div class="py-2">Tue</div>
+                <div class="py-2">Wed</div>
+                <div class="py-2">Thu</div>
+                <div class="py-2">Fri</div>
+                <div class="py-2">Sat</div>
+              </div>
+              <div id="tp-calendar-grid" class="grid grid-cols-7 divide-x divide-y border-b bg-slate-50"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-sm table-wrap border border-slate-200">
+          <table class="w-full min-w-[850px] text-sm text-left">
+            <thead class="bg-slate-200 whitespace-nowrap">
+              <tr>
+                <th class="p-3">Tour Date</th>
+                <th class="p-3">Field Staff</th>
+                <th class="p-3">Station &amp; Transport Mode</th>
+                <th class="p-3">Route / Office Location</th>
+                <th class="p-3">Planned Calls / Agenda</th>
+                <th class="p-3">Approval Status</th>
+                <th class="p-3">Manager Action</th>
+              </tr>
+            </thead>
+            <tbody id="table-tp" class="divide-y"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 7: ATTENDANCE & LEAVE MANAGEMENT -->
+      <section id="tab-attendance" class="tab-section hidden space-y-5">
+        <div class="bg-white p-4 sm:p-5 rounded-xl shadow-sm border border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900">🕒 Daily Field Attendance (GPS Punch-In / Out)</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Mark daily field duty start and end time with live location coordinates.</p>
+          </div>
+          <button onclick="punchInToday()" class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-lg text-xs font-bold shadow">
+            ✅ Punch-In Field Duty
+          </button>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-sm table-wrap border border-slate-200">
+          <table class="w-full min-w-[680px] text-sm text-left">
+            <thead class="bg-slate-200 whitespace-nowrap">
+              <tr>
+                <th class="p-3">Date</th>
+                <th class="p-3">Staff Name</th>
+                <th class="p-3">Punch-In</th>
+                <th class="p-3">Punch-Out</th>
+                <th class="p-3">GPS Location</th>
+                <th class="p-3">Status / Action</th>
+              </tr>
+            </thead>
+            <tbody id="table-attendance" class="divide-y"></tbody>
+          </table>
+        </div>
+
+        <div class="pt-2 space-y-4">
+          <h3 class="text-lg sm:text-xl font-bold">📝 Leave Application &amp; Senior Approval</h3>
+          <form id="form-leave" class="bg-white p-4 rounded-xl shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 text-sm border border-slate-200">
+            <input required id="lv-staff-name" name="staff_name" class="border p-2.5 rounded-lg bg-slate-50" />
+            <input required id="lv-role" name="role" class="border p-2.5 rounded-lg bg-slate-50" />
+            <select name="leave_type" class="border p-2.5 rounded-lg">
+              <option value="CL (Casual Leave)">CL (Casual Leave)</option>
+              <option value="SL (Sick Leave)">SL (Sick Leave)</option>
+              <option value="PL (Privilege Leave)">PL (Privilege Leave)</option>
+            </select>
+            <input required name="from_date" type="date" class="border p-2.5 rounded-lg" />
+            <input required name="to_date" type="date" class="border p-2.5 rounded-lg" />
+            <input required name="reason" placeholder="Leave Reason" class="border p-2.5 rounded-lg" />
+            <button type="submit" class="sm:col-span-2 lg:col-span-6 bg-indigo-700 text-white py-2.5 rounded-lg font-semibold hover:bg-indigo-800">+ Apply for Leave</button>
+          </form>
+
+          <div class="bg-white rounded-xl shadow-sm table-wrap border border-slate-200">
+            <table class="w-full min-w-[720px] text-sm text-left">
+              <thead class="bg-slate-200 whitespace-nowrap">
+                <tr>
+                  <th class="p-3">Staff Name</th>
+                  <th class="p-3">Leave Type</th>
+                  <th class="p-3">From - To</th>
+                  <th class="p-3">Reason</th>
+                  <th class="p-3">Status</th>
+                  <th class="p-3">Manager Action</th>
+                </tr>
+              </thead>
+              <tbody id="table-leaves" class="divide-y"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 8: MULTI-ITEM GST BILLING -->
+      <section id="tab-orders" class="tab-section hidden space-y-5">
+        <h2 class="text-xl sm:text-2xl font-bold">Multi-Item GST Invoice Builder</h2>
+        <div class="bg-white p-4 rounded-xl shadow-sm text-sm border border-slate-200">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4 pb-4 border-b">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Select Chemist / Stockist</label>
+              <select id="bill-party" class="w-full border p-2.5 rounded-lg"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Invoice Date</label>
+              <input id="bill-date" type="date" class="w-full border p-2.5 rounded-lg" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 mb-3">
+            <select id="cart-product" onchange="updateCartMaxLimit()" class="sm:col-span-2 border p-2.5 rounded-lg"></select>
+            <input id="cart-qty" type="number" min="1" placeholder="Billed Qty" class="border p-2.5 rounded-lg" />
+            <input id="cart-free" type="number" min="0" value="0" placeholder="Free Qty (Scheme)" class="border p-2.5 rounded-lg" />
+            <button type="button" onclick="addToCart()" class="sm:col-span-2 lg:col-span-1 bg-blue-600 text-white py-2.5 rounded-lg font-medium hover:bg-blue-700">+ Add Item</button>
+          </div>
+
+          <div class="table-wrap border rounded-lg mb-4">
+            <table class="w-full min-w-[640px] text-xs text-left">
+              <thead class="bg-slate-100 whitespace-nowrap">
+                <tr>
+                  <th class="p-2.5">Medicine (Batch)</th>
+                  <th class="p-2.5">Qty + Free</th>
+                  <th class="p-2.5">PTR Rate</th>
+                  <th class="p-2.5">Taxable</th>
+                  <th class="p-2.5">GST</th>
+                  <th class="p-2.5">Total</th>
+                  <th class="p-2.5">Remove</th>
+                </tr>
+              </thead>
+              <tbody id="cart-table" class="divide-y">
+                <tr><td colspan="7" class="p-3 text-center text-slate-400">No items added yet</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3">
+            <div id="cart-summary" class="font-bold text-base text-teal-900">Grand Total: ₹0.00</div>
+            <button type="button" onclick="submitInvoice()" class="bg-teal-700 text-white px-6 py-2.5 rounded-lg font-semibold hover:bg-teal-800">Generate GST Tax Invoice</button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-sm table-wrap border border-slate-200">
+          <table class="w-full min-w-[780px] text-sm text-left">
+            <thead class="bg-slate-200 whitespace-nowrap">
+              <tr>
+                <th class="p-3">Invoice #</th>
+                <th class="p-3">Date</th>
+                <th class="p-3">Party Name</th>
+                <th class="p-3">Items</th>
+                <th class="p-3">Taxable</th>
+                <th class="p-3">GST</th>
+                <th class="p-3">Net Amount</th>
+                <th class="p-3">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="table-invoices" class="divide-y"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 9: PAYMENT & OUTSTANDING LEDGER -->
+      <section id="tab-payments" class="tab-section hidden space-y-5">
+        <h2 class="text-xl sm:text-2xl font-bold">Party-Wise Outstanding &amp; Payment Collection</h2>
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="p-3 bg-teal-50 border-b font-semibold text-teal-900 text-sm">Party-Wise Outstanding Balance Summary</div>
+          <div class="table-wrap">
+            <table class="w-full min-w-[680px] text-sm text-left">
+              <thead class="bg-slate-200 whitespace-nowrap">
+                <tr>
+                  <th class="p-3">Party Name</th>
+                  <th class="p-3">Category</th>
+                  <th class="p-3">Area</th>
+                  <th class="p-3">Total Billed (₹)</th>
+                  <th class="p-3">Total Paid (₹)</th>
+                  <th class="p-3">Pending Balance (₹)</th>
+                </tr>
+              </thead>
+              <tbody id="table-ledger" class="divide-y"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <form id="form-payment" class="bg-white p-4 rounded-xl shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-sm border border-slate-200">
+          <select required name="party_name" id="payment-party-select" class="border p-2.5 rounded-lg"></select>
+          <input required name="amount" type="number" step="0.01" placeholder="Amount Received (₹)" class="border p-2.5 rounded-lg" />
+          <select name="mode" class="border p-2.5 rounded-lg">
+            <option value="UPI">UPI</option>
+            <option value="NEFT/RTGS">NEFT/RTGS</option>
+            <option value="Cheque">Cheque</option>
+            <option value="Cash">Cash</option>
+          </select>
+          <input required name="payment_date" type="date" class="border p-2.5 rounded-lg" />
+          <input name="ref_no" placeholder="UTR / Cheque No." class="border p-2.5 rounded-lg" />
+          <button type="submit" class="sm:col-span-2 lg:col-span-5 bg-teal-700 text-white py-2.5 rounded-lg font-semibold hover:bg-teal-800">+ Record Payment Receipt</button>
+        </form>
+
+        <div class="bg-white rounded-xl shadow-sm table-wrap border border-slate-200">
+          <table class="w-full min-w-[640px] text-sm text-left">
+            <thead class="bg-slate-200 whitespace-nowrap">
+              <tr>
+                <th class="p-3">Date</th>
+                <th class="p-3">Party Name</th>
+                <th class="p-3">Mode</th>
+                <th class="p-3">Ref / UTR</th>
+                <th class="p-3">Amount (₹)</th>
+                <th class="p-3">Action</th>
+              </tr>
+            </thead>
+            <tbody id="table-payments" class="divide-y"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 10: 6-TIER SENIOR & FIELD HIERARCHY -->
+      <section id="tab-users" class="tab-section hidden space-y-5">
+        <h2 class="text-xl sm:text-2xl font-bold">Senior &amp; Field Hierarchy (Admin → NSM → ZSM → RSM → ASM → MR)</h2>
+        <form id="form-user" class="bg-white p-4 rounded-xl shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-3 text-sm border border-slate-200">
+          <input required name="full_name" placeholder="Full Name & Title" class="border p-2.5 rounded-lg" />
+          <select name="gender" class="border p-2.5 rounded-lg">
+            <option value="Male">Male Avatar</option>
+            <option value="Female">Female Avatar</option>
+          </select>
+          <input required name="username" placeholder="Login Username" class="border p-2.5 rounded-lg" />
+          <input required name="password" value="1234" placeholder="Password" class="border p-2.5 rounded-lg" />
+          <select name="role" class="border p-2.5 rounded-lg">
+            <option value="Admin">Admin (MD / Director)</option>
+            <option value="NSM">NSM (National Sales Mgr / VP)</option>
+            <option value="ZSM">ZSM (Zonal Sales Mgr)</option>
+            <option value="RSM">RSM (Regional Sales Mgr)</option>
+            <option value="ASM">ASM (Area Sales Mgr)</option>
+            <option value="MR">MR (Medical Representative)</option>
+          </select>
+          <select id="user-senior-select" name="reports_to" class="border p-2.5 rounded-lg">
+            <option value="Board of Directors">Reports To: Board / HQ</option>
+          </select>
+          <input required name="territory" placeholder="Assigned Zone / HQ" class="border p-2.5 rounded-lg" />
+          <button type="submit" class="sm:col-span-2 lg:col-span-7 bg-teal-700 text-white py-2.5 rounded-lg font-semibold hover:bg-teal-800">+ Add Senior / Field Member</button>
+        </form>
+        <div class="bg-white rounded-xl shadow-sm table-wrap border border-slate-200">
+          <table class="w-full min-w-[820px] text-sm text-left">
+            <thead class="bg-slate-200 whitespace-nowrap">
+              <tr>
+                <th class="p-3">Staff Profile</th>
+                <th class="p-3">Username</th>
+                <th class="p-3">Designation / Role</th>
+                <th class="p-3">Reporting Senior</th>
+                <th class="p-3">Zone / Region / HQ</th>
+                <th class="p-3">Assign Senior</th>
+              </tr>
+            </thead>
+            <tbody id="table-users" class="divide-y"></tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- FULL-SCREEN E-DETAILING VISUAL AID PRESENTATION MODAL -->
+  <div id="edetail-modal" class="fixed inset-0 bg-slate-950/90 hidden flex items-center justify-center p-2.5 sm:p-6 z-50">
+    <div class="bg-white max-w-4xl w-full rounded-2xl shadow-2xl overflow-hidden flex flex-col border-2 sm:border-4 border-slate-800 max-h-[95vh]">
+      <div class="bg-slate-900 text-white px-3.5 sm:px-5 py-2.5 sm:py-3 flex justify-between items-center gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="px-2 py-0.5 rounded bg-teal-500 text-slate-950 font-extrabold text-[10px] sm:text-xs flex-shrink-0">E-DETAILING</span>
+          <h3 id="ed-modal-title" class="font-bold text-xs sm:text-base truncate"></h3>
+        </div>
+        <div class="flex items-center gap-2 sm:gap-3 flex-shrink-0">
+          <span id="ed-slide-counter" class="text-[11px] sm:text-xs font-mono bg-slate-800 px-2 py-1 rounded text-teal-300">1 / 3</span>
+          <button onclick="closeEDetailModal()" class="bg-rose-600 hover:bg-rose-700 text-white px-2.5 sm:px-3 py-1 rounded text-xs font-bold">✕ Exit</button>
+        </div>
+      </div>
+
+      <div class="bg-slate-100 p-2.5 sm:p-4 flex-1 flex items-center justify-center min-h-[220px] sm:min-h-[420px] overflow-hidden">
+        <img id="ed-slide-image" src="" alt="Visual Aid Slide" class="w-full max-h-[60vh] sm:max-h-[430px] object-contain rounded-xl shadow-lg border bg-white" />
+      </div>
+
+      <div class="bg-white border-t px-3.5 sm:px-5 py-3 flex justify-between items-center gap-2">
+        <button onclick="changeEDetailSlide(-1)" class="px-3.5 sm:px-5 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs flex items-center gap-1">
+          ◀ Prev
+        </button>
+
+        <div id="ed-slide-dots" class="flex items-center gap-2"></div>
+
+        <button onclick="changeEDetailSlide(1)" class="px-3.5 sm:px-5 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white font-bold text-xs flex items-center gap-1">
+          Next ▶
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- USER PROFILE MODAL -->
+  <div id="profile-modal" class="fixed inset-0 bg-black/60 hidden flex items-center justify-center p-3 sm:p-4 z-50">
+    <div class="bg-white max-w-md w-full rounded-2xl shadow-2xl overflow-hidden text-sm">
+      <div class="bg-gradient-to-r from-teal-900 to-emerald-800 p-5 sm:p-6 text-center text-white">
+        <img id="prof-modal-avatar" src="" alt="User Avatar" class="w-16 h-16 sm:w-20 sm:h-20 rounded-full mx-auto border-4 border-white shadow-md bg-white" />
+        <h3 id="prof-modal-name" class="text-base sm:text-lg font-extrabold mt-3"></h3>
+        <span id="prof-modal-role" class="inline-block mt-1 px-3 py-0.5 rounded-full bg-white/20 text-xs font-semibold"></span>
+      </div>
+      <div class="p-4 sm:p-5 space-y-2.5 text-xs">
+        <div class="flex justify-between gap-2 py-1.5 border-b"><span class="text-slate-500">Username / ID:</span><strong id="prof-modal-user" class="font-mono text-right"></strong></div>
+        <div class="flex justify-between gap-2 py-1.5 border-b"><span class="text-slate-500">Gender Profile:</span><strong id="prof-modal-gender" class="text-right"></strong></div>
+        <div class="flex justify-between gap-2 py-1.5 border-b"><span class="text-slate-500">Assigned Territory:</span><strong id="prof-modal-territory" class="text-right"></strong></div>
+        <div class="flex justify-between gap-2 py-1.5 border-b"><span class="text-slate-500">Reporting Manager:</span><strong id="prof-modal-senior" class="text-teal-800 text-right"></strong></div>
+        <div class="flex justify-between gap-2 py-1.5"><span class="text-slate-500">Company Division:</span><strong class="text-right">PharmaSync Healthcare Pvt. Ltd.</strong></div>
+      </div>
+      <div class="p-3.5 sm:p-4 bg-slate-50 border-t text-right">
+        <button onclick="document.getElementById('profile-modal').classList.add('hidden')" class="w-full sm:w-auto px-5 py-2 bg-teal-700 text-white rounded-lg text-xs font-bold">Close Profile</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRINTABLE GST INVOICE MODAL -->
+  <div id="print-modal" class="fixed inset-0 bg-black/60 hidden flex items-center justify-center p-2.5 sm:p-4 z-50 overflow-y-auto">
+    <div class="bg-white max-w-3xl w-full p-4 sm:p-6 rounded-xl shadow-lg text-xs my-auto max-h-[92vh] overflow-y-auto">
+      <div class="flex flex-col sm:flex-row justify-between items-start border-b pb-3 sm:pb-4 mb-3 sm:mb-4 gap-2">
+        <div>
+          <h2 class="text-base sm:text-xl font-bold text-teal-900">PHARMASYNC HEALTHCARE PVT. LTD.</h2>
+          <p>Main Pharma Market, Muzaffarpur, Bihar - 842001</p>
+          <p><strong>GSTIN:</strong> 10AABCP1234F1Z5 | <strong>DL No:</strong> BR-MZP-20B/9921 &amp; 21B/9922</p>
+        </div>
+        <div class="sm:text-right">
+          <h3 class="text-base sm:text-lg font-bold uppercase">Tax Invoice</h3>
+          <p id="p-inv-no" class="font-mono font-bold text-sm"></p>
+          <p id="p-inv-date"></p>
+        </div>
+      </div>
+      <div class="mb-4 bg-slate-50 p-3 rounded border">
+        <p class="font-bold text-sm" id="p-party-name"></p>
+        <p id="p-party-details"></p>
+      </div>
+      <div class="table-wrap mb-4">
+        <table class="w-full min-w-[620px] border-collapse border border-slate-300 text-left">
+          <thead class="bg-slate-200 whitespace-nowrap">
+            <tr>
+              <th class="border p-1.5">#</th>
+              <th class="border p-1.5">Product Description</th>
+              <th class="border p-1.5">HSN</th>
+              <th class="border p-1.5">Batch</th>
+              <th class="border p-1.5">Exp.</th>
+              <th class="border p-1.5">Qty+Free</th>
+              <th class="border p-1.5">PTR</th>
+              <th class="border p-1.5">Taxable</th>
+              <th class="border p-1.5">CGST+SGST</th>
+              <th class="border p-1.5">Total</th>
+            </tr>
+          </thead>
+          <tbody id="p-items-body"></tbody>
+        </table>
+      </div>
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-3">
+        <div class="text-slate-500">
+          <p>Goods once sold will not be taken back except near-expiry as per policy.</p>
+          <p>Subject to Muzaffarpur Jurisdiction.</p>
+        </div>
+        <div class="w-full sm:w-auto text-right space-y-1 text-sm">
+          <p>Taxable Amount: <strong id="p-sub"></strong></p>
+          <p>Total GST (CGST + SGST): <strong id="p-gst"></strong></p>
+          <p class="text-base border-t pt-1">Grand Total: <strong id="p-grand" class="text-teal-900"></strong></p>
+        </div>
+      </div>
+      <div class="mt-5 flex justify-end gap-2.5 no-print">
+        <button onclick="closePrintModal()" class="px-4 py-2 bg-slate-300 rounded-lg font-medium">Close</button>
+        <button onclick="window.print()" class="px-5 py-2 bg-teal-700 text-white rounded-lg font-medium">Print / Save PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentUser = null;
+    let allProducts = [];
+    let allParties = [];
+    let allInvoices = [];
+    let allUsers = [];
+    let allTourPlans = [];
+    let billCart = [];
+    let selectedCatalogueProducts = new Set();
+    let liveLat = null;
+    let liveLng = null;
+    let calYear = 2026;
+    let calMonth = 11;
+
+    let activeEDetailSlides = [];
+    let activeEDetailIndex = 0;
+
+    function setText(id, val) {
+      const el = document.getElementById(id);
+      if (el) el.innerText = val;
+    }
+
+    // Mobile Sidebar Drawer Toggle
+    function toggleMobileSidebar(open) {
+      const sidebar = document.getElementById('app-sidebar');
+      const backdrop = document.getElementById('mobile-sidebar-backdrop');
+      if (open) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    // Time-based Greeting ("Hi Good morning/afternoon/evening/night <User Name>")
+    function getTimeBasedGreeting(fullName) {
+      const hour = new Date().getHours();
+      let wish = 'Good night';
+      let icon = '🌙';
+
+      if (hour >= 5 && hour < 12) {
+        wish = 'Good morning';
+        icon = '☀️';
+      } else if (hour >= 12 && hour < 17) {
+        wish = 'Good afternoon';
+        icon = '🌤️';
+      } else if (hour >= 17 && hour < 21) {
+        wish = 'Good evening';
+        icon = '🌆';
+      }
+
+      return {
+        message: `Hi ${wish} ${fullName}`,
+        wish,
+        icon
+      };
+    }
+
+    function triggerLoginGreeting(fullName, speakOut = true) {
+      const { message, wish, icon } = getTimeBasedGreeting(fullName);
+      setText('greeting-text', message);
+      setText('greeting-icon', icon);
+      setText('dash-greeting-title', message);
+
+      const toast = document.getElementById('greeting-toast');
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 6000);
+
+      if (speakOut && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const cleanName = fullName.replace(/\(.*?\)/g, '').trim();
+        const utter = new SpeechSynthesisUtterance(`Hi ${wish} ${cleanName}`);
+        utter.rate = 0.95;
+        window.speechSynthesis.speak(utter);
+      }
+    }
+
+    // Default Male & Female SVG Profile Avatars
+    const MALE_AVATAR_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="60" fill="#e0f2fe"/>
+        <circle cx="60" cy="44" r="21" fill="#f1c27d"/>
+        <path d="M39 38 C39 20, 81 20, 81 38 C76 28, 44 28, 39 38 Z" fill="#1e293b"/>
+        <path d="M24 108 C26 78, 94 78, 96 108 Z" fill="#0f766e"/>
+        <polygon points="60,74 52,92 60,104 68,92" fill="#ffffff"/>
+        <polygon points="60,78 56,92 60,102 64,92" fill="#0284c7"/>
+      </svg>
+    `);
+
+    const FEMALE_AVATAR_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="60" fill="#fce7f3"/>
+        <path d="M33 52 C33 22, 87 22, 87 52 L90 82 L30 82 Z" fill="#1e293b"/>
+        <circle cx="60" cy="46" r="20" fill="#f5cba7"/>
+        <path d="M40 42 C45 26, 75 26, 80 42 C72 33, 48 33, 40 42 Z" fill="#1e293b"/>
+        <path d="M25 108 C28 78, 92 78, 95 108 Z" fill="#0d9488"/>
+        <path d="M48 76 L60 90 L72 76" fill="none" stroke="#ffffff" stroke-width="4"/>
+      </svg>
+    `);
+
+    function getAvatarUrl(gender, fullName = '') {
+      const isFemale = gender === 'Female' || /priya|sadhna|ashu|manisha|sonali|rashi|sneha|kavita|kumari/i.test(fullName);
+      return isFemale ? FEMALE_AVATAR_SVG : MALE_AVATAR_SVG;
+    }
+
+    function escXml(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function generateProductSlides(rawProd) {
+      const prod = {
+        ...rawProd,
+        name: escXml(rawProd.name),
+        salt: escXml(rawProd.salt),
+        batch_no: escXml(rawProd.batch_no)
+      };
+
+      const slide1 = "data:image/svg+xml;utf8," + encodeURIComponent(`
+        <svg xmlns="http://www.w3.org/2000/svg" width="900" height="500" viewBox="0 0 900 500">
+          <defs>
+            <linearGradient id="bg1" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#0f766e"/>
+              <stop offset="100%" stop-color="#064e3b"/>
+            </linearGradient>
+          </defs>
+          <rect width="900" height="500" fill="url(#bg1)"/>
+          <circle cx="780" cy="110" r="140" fill="#14b8a6" opacity="0.22"/>
+          <circle cx="120" cy="430" r="110" fill="#34d399" opacity="0.18"/>
+          <rect x="45" y="40" width="185" height="34" rx="17" fill="#fbbf24"/>
+          <text x="137" y="62" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#1e293b" text-anchor="middle">FIRST CHOICE IN INDIA</text>
+          <text x="45" y="145" font-family="Arial, sans-serif" font-size="48" font-weight="bold" fill="#ffffff">${prod.name}</text>
+          <text x="45" y="190" font-family="Arial, sans-serif" font-size="20" fill="#a7f3d0">${prod.salt}</text>
+          <rect x="45" y="230" width="810" height="175" rx="16" fill="#ffffff" opacity="0.96"/>
+          <text x="75" y="272" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#0f766e">CLINICAL EXCELLENCE &amp; THERAPEUTIC ADVANTAGE</text>
+          <text x="75" y="310" font-family="Arial, sans-serif" font-size="16" fill="#334155">✔ Rapid onset of action with sustained 24-hour symptom relief</text>
+          <text x="75" y="342" font-family="Arial, sans-serif" font-size="16" fill="#334155">✔ High patient compliance &amp; superior gastrointestinal tolerability</text>
+          <text x="75" y="374" font-family="Arial, sans-serif" font-size="16" fill="#334155">✔ WHO-GMP Certified Quality | Batch: ${prod.batch_no} | HSN: ${prod.hsn_code}</text>
+          <text x="45" y="462" font-family="Arial, sans-serif" font-size="15" font-weight="bold" fill="#fde68a">PharmaSync Healthcare Pvt. Ltd. • E-Detailing Slide 1 of 3</text>
+        </svg>
+      `);
+
+      const slide2 = "data:image/svg+xml;utf8," + encodeURIComponent(`
+        <svg xmlns="http://www.w3.org/2000/svg" width="900" height="500" viewBox="0 0 900 500">
+          <rect width="900" height="500" fill="#f8fafc"/>
+          <rect width="900" height="88" fill="#0369a1"/>
+          <text x="40" y="54" font-family="Arial, sans-serif" font-size="30" font-weight="bold" fill="#ffffff">${prod.name} — Mechanism &amp; Clinical Evidence</text>
+          <rect x="40" y="120" width="255" height="250" rx="14" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+          <text x="167" y="165" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#0369a1" text-anchor="middle">1. TARGETED ACTION</text>
+          <text x="167" y="205" font-family="Arial, sans-serif" font-size="14" fill="#1e293b" text-anchor="middle">Precision bioavailability</text>
+          <text x="167" y="230" font-family="Arial, sans-serif" font-size="14" fill="#1e293b" text-anchor="middle">at target receptor site</text>
+          <text x="167" y="275" font-family="Arial, sans-serif" font-size="28" font-weight="bold" fill="#0284c7" text-anchor="middle">98.4%</text>
+          <text x="167" y="300" font-family="Arial, sans-serif" font-size="13" fill="#475569" text-anchor="middle">Clinical Response Rate</text>
+
+          <rect x="322" y="120" width="255" height="250" rx="14" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+          <text x="449" y="165" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#15803d" text-anchor="middle">2. FAST RECOVERY</text>
+          <text x="449" y="205" font-family="Arial, sans-serif" font-size="14" fill="#1e293b" text-anchor="middle">Significant symptom</text>
+          <text x="449" y="230" font-family="Arial, sans-serif" font-size="14" fill="#1e293b" text-anchor="middle">reduction from Day 1</text>
+          <text x="449" y="275" font-family="Arial, sans-serif" font-size="28" font-weight="bold" fill="#15803d" text-anchor="middle">2X Faster</text>
+          <text x="449" y="300" font-family="Arial, sans-serif" font-size="13" fill="#475569" text-anchor="middle">Patient Relief Score</text>
+
+          <rect x="605" y="120" width="255" height="250" rx="14" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+          <text x="732" y="165" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#b45309" text-anchor="middle">3. SAFE PROFILE</text>
+          <text x="732" y="205" font-family="Arial, sans-serif" font-size="14" fill="#1e293b" text-anchor="middle">Well tolerated in</text>
+          <text x="732" y="230" font-family="Arial, sans-serif" font-size="14" fill="#1e293b" text-anchor="middle">co-morbid patients</text>
+          <text x="732" y="275" font-family="Arial, sans-serif" font-size="28" font-weight="bold" fill="#b45309" text-anchor="middle">Zero</text>
+          <text x="732" y="300" font-family="Arial, sans-serif" font-size="13" fill="#475569" text-anchor="middle">Dose Dumping Risk</text>
+
+          <rect x="40" y="395" width="820" height="65" rx="10" fill="#0f172a"/>
+          <text x="450" y="434" font-family="Arial, sans-serif" font-size="17" font-weight="bold" fill="#38bdf8" text-anchor="middle">Composition: ${prod.salt} • Slide 2 of 3</text>
+        </svg>
+      `);
+
+      const slide3 = "data:image/svg+xml;utf8," + encodeURIComponent(`
+        <svg xmlns="http://www.w3.org/2000/svg" width="900" height="500" viewBox="0 0 900 500">
+          <rect width="900" height="500" fill="#ffffff"/>
+          <rect width="900" height="90" fill="#115e59"/>
+          <text x="40" y="55" font-family="Arial, sans-serif" font-size="30" font-weight="bold" fill="#ffffff">${prod.name} — Dosage, Indications &amp; Trade Info</text>
+          <rect x="40" y="120" width="400" height="270" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+          <text x="65" y="160" font-family="Arial, sans-serif" font-size="19" font-weight="bold" fill="#0f766e">KEY INDICATIONS &amp; DOSAGE</text>
+          <text x="65" y="200" font-family="Arial, sans-serif" font-size="15" fill="#1e293b">• Acute &amp; Chronic Clinical Management</text>
+          <text x="65" y="232" font-family="Arial, sans-serif" font-size="15" fill="#1e293b">• Recommended Dose: OD / BD as directed</text>
+          <text x="65" y="264" font-family="Arial, sans-serif" font-size="15" fill="#1e293b">• Safe for Adult &amp; Geriatric Care</text>
+          <text x="65" y="296" font-family="Arial, sans-serif" font-size="15" fill="#1e293b">• Store in a cool, dry place below 25°C</text>
+
+          <rect x="460" y="120" width="400" height="270" rx="14" fill="#eef2ff" stroke="#4f46e5" stroke-width="2"/>
+          <text x="485" y="160" font-family="Arial, sans-serif" font-size="19" font-weight="bold" fill="#3730a3">PACKING &amp; COMMERCIAL DETAILS</text>
+          <text x="485" y="202" font-family="Arial, sans-serif" font-size="16" fill="#1e293b">• Current Batch No: ${prod.batch_no}</text>
+          <text x="485" y="236" font-family="Arial, sans-serif" font-size="16" fill="#1e293b">• Expiry Date: ${prod.expiry_date}</text>
+          <text x="485" y="270" font-family="Arial, sans-serif" font-size="16" fill="#1e293b">• M.R.P.: ₹${prod.mrp} (Incl. of all taxes)</text>
+          <text x="485" y="304" font-family="Arial, sans-serif" font-size="16" fill="#1e293b">• P.T.R.: ₹${prod.ptr} | GST Slab: ${prod.gst_percent}%</text>
+          <text x="485" y="344" font-family="Arial, sans-serif" font-size="15" font-weight="bold" fill="#15803d">✔ Available at All Leading Chemists</text>
+
+          <text x="450" y="455" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#0f766e" text-anchor="middle">Thank You Doctor! For Your Valuable Prescription Support • Slide 3 of 3</text>
+        </svg>
+      `);
+
+      return [slide1, slide2, slide3];
+    }
+
+    function openEDetailModal(prodId) {
+      const prod = allProducts.find(p => p.id === prodId);
+      if (!prod) return;
+      activeEDetailSlides = generateProductSlides(prod);
+      activeEDetailIndex = 0;
+      setText('ed-modal-title', `${prod.name} (${prod.salt})`);
+      renderEDetailSlide();
+      document.getElementById('edetail-modal').classList.remove('hidden');
+    }
+
+    function closeEDetailModal() {
+      document.getElementById('edetail-modal').classList.add('hidden');
+    }
+
+    function changeEDetailSlide(delta) {
+      if (!activeEDetailSlides.length) return;
+      activeEDetailIndex = (activeEDetailIndex + delta + activeEDetailSlides.length) % activeEDetailSlides.length;
+      renderEDetailSlide();
+    }
+
+    function goToEDetailSlide(idx) {
+      activeEDetailIndex = idx;
+      renderEDetailSlide();
+    }
+
+    function renderEDetailSlide() {
+      document.getElementById('ed-slide-image').src = activeEDetailSlides[activeEDetailIndex];
+      setText('ed-slide-counter', `${activeEDetailIndex + 1} / ${activeEDetailSlides.length}`);
+      document.getElementById('ed-slide-dots').innerHTML = activeEDetailSlides.map((_, idx) => `
+        <button onclick="goToEDetailSlide(${idx})" class="w-3 h-3 rounded-full transition ${idx === activeEDetailIndex ? 'bg-teal-700 scale-125' : 'bg-slate-300'}"></button>
+      `).join('');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (document.getElementById('edetail-modal').classList.contains('hidden')) return;
+      if (e.key === 'ArrowRight') changeEDetailSlide(1);
+      if (e.key === 'ArrowLeft') changeEDetailSlide(-1);
+      if (e.key === 'Escape') closeEDetailModal();
+    });
+
+    function renderEDetailingGrid() {
+      const grid = document.getElementById('edetailing-grid');
+      if (!grid) return;
+      setText('edetail-total-count', allProducts.length);
+      grid.innerHTML = allProducts.map(p => {
+        const slides = generateProductSlides(p);
+        return `
+          <div onclick="openEDetailModal(${p.id})" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden cursor-pointer hover:shadow-lg hover:border-teal-500 transition group">
+            <div class="relative bg-slate-100 h-36 sm:h-40 overflow-hidden">
+              <img src="${slides[0]}" alt="${p.name}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+              <span class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-slate-900/80 text-white text-[10px] font-bold">3 Visual Slides</span>
+            </div>
+            <div class="p-4">
+              <h3 class="font-extrabold text-slate-900 text-base group-hover:text-teal-700">${p.name}</h3>
+              <p class="text-xs text-slate-500 mt-1 line-clamp-2">${p.salt}</p>
+              <div class="mt-3 pt-2.5 border-t flex justify-between items-center text-xs">
+                <span class="font-semibold text-slate-700">MRP: ₹${p.mrp}</span>
+                <span class="px-2.5 py-1 rounded-lg bg-teal-50 text-teal-800 font-bold group-hover:bg-teal-700 group-hover:text-white transition">Start Detailing ▶</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openProfileModal() {
+      if (!currentUser) return;
+      document.getElementById('prof-modal-avatar').src = getAvatarUrl(currentUser.gender, currentUser.full_name);
+      setText('prof-modal-name', currentUser.full_name);
+      setText('prof-modal-role', `${currentUser.role} • Field Operations`);
+      setText('prof-modal-user', currentUser.username);
+      setText('prof-modal-gender', currentUser.gender || 'Male');
+      setText('prof-modal-territory', currentUser.territory);
+      setText('prof-modal-senior', currentUser.reports_to || 'HQ');
+      document.getElementById('profile-modal').classList.remove('hidden');
+    }
+
+    function calcDistanceMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const toRad = d => (d * Math.PI) / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+      return +(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))).toFixed(2);
+    }
+
+    function quickLogin(uname) {
+      document.getElementById('login-user').value = uname;
+      document.getElementById('login-pass').value = '1234';
+      document.getElementById('login-form').dispatchEvent(new Event('submit'));
+    }
+
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const username = document.getElementById('login-user').value.trim();
+      const password = document.getElementById('login-pass').value.trim();
+
+      const res = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password })
+      });
+      const data = await res.json();
+      if (!res.ok) return alert(data.error || 'Login Failed');
+
+      currentUser = data;
+      localStorage.setItem('pharma_user', JSON.stringify(data));
+      applyRoleUI();
+      triggerLoginGreeting(data.full_name, true);
+    });
+
+    function logout() {
+      currentUser = null;
+      localStorage.removeItem('pharma_user');
+      toggleMobileSidebar(false);
+      document.getElementById('greeting-toast').classList.add('hidden');
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+    }
+
+    function applyRoleUI() {
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+
+      const { message } = getTimeBasedGreeting(currentUser.full_name);
+      setText('dash-greeting-title', message);
+
+      const avatarSrc = getAvatarUrl(currentUser.gender, currentUser.full_name);
+      document.getElementById('sidebar-avatar').src = avatarSrc;
+      document.getElementById('mobile-top-avatar').src = avatarSrc;
+      setText('mobile-top-role', currentUser.role);
+      setText('user-display-name', currentUser.full_name);
+      setText('user-display-role', `${currentUser.role} • ${currentUser.territory}`);
+      setText('dash-welcome-sub', `Logged in as ${currentUser.full_name} (${currentUser.role}) — Reports To: ${currentUser.reports_to || 'HQ'}`);
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const allowedRoles = btn.getAttribute('data-roles').split(',');
+        btn.classList.toggle('hidden', !allowedRoles.includes(currentUser.role));
+      });
+
+      document.querySelectorAll('[data-senior-only="true"]').forEach(el => {
+        el.classList.toggle('hidden', !['Admin', 'NSM', 'ZSM'].includes(currentUser.role));
+      });
+
+      document.getElementById('tp-staff-name').value = currentUser.full_name;
+      document.getElementById('tp-staff-name').readOnly = true;
+      document.getElementById('tp-role').value = currentUser.role;
+      document.getElementById('tp-role').readOnly = true;
+
+      document.getElementById('lv-staff-name').value = currentUser.full_name;
+      document.getElementById('lv-staff-name').readOnly = true;
+      document.getElementById('lv-role').value = currentUser.role;
+      document.getElementById('lv-role').readOnly = true;
+
+      const mrInput = document.getElementById('dcr-mr-name');
+      if (currentUser.role === 'MR') {
+        mrInput.value = currentUser.full_name;
+        mrInput.readOnly = true;
+        showTab('dcr');
+      } else {
+        mrInput.value = currentUser.full_name;
+        mrInput.readOnly = false;
+        showTab('dashboard');
+      }
+    }
+
+    function toggleDoctorMappingFields() {
+      const isDoc = document.getElementById('party-type-select').value === 'Doctor';
+      document.getElementById('map-chemist-select').classList.toggle('hidden', !isDoc);
+    }
+
+    function toggleCatalogueProduct(prodName) {
+      if (selectedCatalogueProducts.has(prodName)) {
+        selectedCatalogueProducts.delete(prodName);
+      } else {
+        selectedCatalogueProducts.add(prodName);
+      }
+      renderDCRCatalogue();
+    }
+
+    function renderDCRCatalogue() {
+      const grid = document.getElementById('dcr-catalogue-grid');
+      if (!grid) return;
+      setText('detailing-count-badge', `${selectedCatalogueProducts.size} Selected`);
+
+      grid.innerHTML = allProducts.map(p => {
+        const isSelected = selectedCatalogueProducts.has(p.name);
+        const cardStyle = isSelected
+          ? 'bg-teal-700 text-white border-teal-800 shadow-md ring-2 ring-teal-400'
+          : 'bg-white text-slate-800 border-slate-200 hover:border-teal-400';
+        const subText = isSelected ? 'text-teal-100' : 'text-slate-500';
+
+        return `
+          <div onclick="toggleCatalogueProduct('${p.name}')" class="p-3 rounded-lg border cursor-pointer transition select-none ${cardStyle}">
+            <div class="flex justify-between items-start gap-1">
+              <span class="font-bold text-xs leading-snug">${p.name}</span>
+              <span class="text-xs font-extrabold">${isSelected ? '☑️' : '⬜'}</span>
+            </div>
+            <p class="text-[10px] mt-1 line-clamp-1 ${subText}">${p.salt}</p>
+            <div class="mt-2 pt-1.5 border-t ${isSelected ? 'border-teal-600' : 'border-slate-100'} flex justify-between text-[10px] font-semibold">
+              <span>MRP: ₹${p.mrp}</span>
+              <span>PTR: ₹${p.ptr}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // --- MONTHLY TOUR PLAN CALENDAR ---
+    function syncCalendarMonth(ymStr) {
+      if (!ymStr) return;
+      const [y, m] = ymStr.split('-').map(Number);
+      calYear = y;
+      calMonth = m - 1;
+      renderTPCalendar();
+    }
+
+    function changeCalMonth(delta) {
+      calMonth += delta;
+      if (calMonth < 0) { calMonth = 11; calYear--; }
+      if (calMonth > 11) { calMonth = 0; calYear++; }
+      const ym = `${calYear}-${String(calMonth + 1).padStart(2, '0')}`;
+      document.getElementById('tp-plan-month').value = ym;
+      renderTPCalendar();
+    }
+
+    function selectDateForTP(dateStr) {
+      document.getElementById('tp-tour-date').value = dateStr;
+      document.getElementById('tp-plan-month').value = dateStr.slice(0, 7);
+      const form = document.getElementById('form-tp');
+      form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      form.classList.add('ring-2', 'ring-teal-500');
+      setTimeout(() => form.classList.remove('ring-2', 'ring-teal-500'), 1200);
+      document.getElementById('tp-route-input').focus();
+    }
+
+    function renderTPCalendar() {
+      const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+      setText('cal-month-title', `${monthNames[calMonth]} ${calYear}`);
+
+      const staffFilter = document.getElementById('cal-staff-filter').value;
+      const firstDayIndex = new Date(calYear, calMonth, 1).getDay();
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+      const todayStr = new Date().toISOString().split('T')[0];
+
+      const grid = document.getElementById('tp-calendar-grid');
+      if (!grid) return;
+      let cellsHtml = '';
+
+      for (let i = 0; i < firstDayIndex; i++) {
+        cellsHtml += `<div class="min-h-[95px] bg-slate-100/70 p-2"></div>`;
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const mm = String(calMonth + 1).padStart(2, '0');
+        const dd = String(day).padStart(2, '0');
+        const dateStr = `${calYear}-${mm}-${dd}`;
+        const dayOfWeek = new Date(calYear, calMonth, day).getDay();
+        const isSunday = dayOfWeek === 0;
+        const isToday = dateStr === todayStr;
+
+        const dayPlans = allTourPlans.filter(tp => {
+          const matchDate = tp.tour_date === dateStr;
+          const matchStaff = staffFilter === 'ALL' || tp.staff_name === staffFilter;
+          return matchDate && matchStaff;
+        });
+
+        const cellBg = isSunday ? 'bg-rose-50/60' : 'bg-white hover:bg-teal-50/40';
+        const todayRing = isToday ? 'ring-2 ring-inset ring-teal-600' : '';
+
+        const eventsHtml = dayPlans.map(p => {
+          const pillColor = p.status === 'Approved'
+            ? 'bg-emerald-100 text-emerald-900 border-emerald-300'
+            : (p.status === 'Rejected' ? 'bg-rose-100 text-rose-900 border-rose-300' : 'bg-amber-100 text-amber-900 border-amber-300');
+          const modeIcon = { 'Bike': '🏍️', 'Bus': '🚌', 'Train': '🚆', 'Aeroplane': '✈️', 'Car / Cab': '🚗', 'Local / Auto': '🛺' }[p.transport_mode] || '🚗';
+
+          return `<div title="${p.staff_name}: ${p.route_area} (${p.planned_doctors})" class="mt-1 px-1.5 py-0.5 rounded border text-[10px] leading-tight truncate ${pillColor}">
+            <span class="font-bold">${modeIcon} ${p.staff_name.split(' ')[0]}</span> • ${p.station_type}
+          </div>`;
+        }).join('');
+
+        cellsHtml += `
+          <div onclick="selectDateForTP('${dateStr}')" class="min-h-[95px] p-1.5 cursor-pointer transition group ${cellBg} ${todayRing}">
+            <div class="flex justify-between items-center">
+              <span class="text-xs font-bold ${isSunday ? 'text-rose-600' : 'text-slate-700'}">
+                ${day} ${day === 1 ? '<span class="text-[9px] uppercase text-teal-700">(Start)</span>' : ''} ${day === daysInMonth ? '<span class="text-[9px] uppercase text-indigo-700">(End)</span>' : ''}
+              </span>
+              <span class="opacity-0 group-hover:opacity-100 text-[10px] font-bold text-teal-700 bg-teal-100 px-1.5 rounded">+ Add</span>
+            </div>
+            <div class="mt-1 space-y-0.5">
+              ${eventsHtml || (isSunday ? '<div class="text-[10px] text-rose-400 mt-2">Sunday</div>' : '')}
+            </div>
+          </div>
+        `;
+      }
+
+      grid.innerHTML = cellsHtml;
+    }
+
+    function captureGPS() {
+      const statusText = document.getElementById('gps-status-text');
+      if (!navigator.geolocation) {
+        statusText.innerText = '❌ Geolocation not supported by browser.';
+        return;
+      }
+
+      statusText.innerText = '📡 Acquiring live GPS coordinates...';
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          liveLat = +pos.coords.latitude.toFixed(6);
+          liveLng = +pos.coords.longitude.toFixed(6);
+          const acc = Math.round(pos.coords.accuracy) + 'm';
+
+          document.getElementById('dcr-lat').value = liveLat;
+          document.getElementById('dcr-lng').value = liveLng;
+          document.getElementById('dcr-acc').value = acc;
+
+          statusText.innerText = `✅ Live GPS Ready: ${liveLat}, ${liveLng} (±${acc})`;
+          updateLiveDistanceCheck();
+        },
+        (err) => {
+          statusText.innerText = `⚠️ GPS Error: ${err.message}. Allow Location Permission.`;
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    }
+
+    function updateLiveDistanceCheck() {
+      const partyId = Number(document.getElementById('dcr-party-select').value);
+      const badge = document.getElementById('distance-live-badge');
+      const banner = document.getElementById('gps-banner');
+      const btn = document.getElementById('btn-submit-dcr');
+
+      if (!partyId || liveLat === null || liveLng === null) {
+        badge.innerText = 'Select Doctor/Chemist to check 10m Geofence';
+        return;
+      }
+
+      const party = allParties.find(p => p.id === partyId);
+      if (!party || !party.latitude || !party.longitude) {
+        badge.innerText = '⚠️ Party location not geo-tagged yet';
+        return;
+      }
+
+      const dist = calcDistanceMeters(liveLat, liveLng, party.latitude, party.longitude);
+      if (dist <= 10) {
+        banner.className = 'bg-emerald-50 border border-emerald-400 text-emerald-900 p-3 rounded-xl text-xs flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2';
+        badge.className = 'font-bold px-2.5 py-1 rounded bg-emerald-600 text-white';
+        badge.innerText = `✅ Inside Geofence: ${dist}m away (Allowed ≤ 10m)`;
+        btn.disabled = false;
+        btn.className = 'w-full bg-teal-700 text-white py-3 rounded-lg font-semibold hover:bg-teal-800 shadow';
+      } else {
+        banner.className = 'bg-rose-50 border border-rose-400 text-rose-900 p-3 rounded-xl text-xs flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2';
+        badge.className = 'font-bold px-2.5 py-1 rounded bg-rose-600 text-white';
+        badge.innerText = `⛔ Out of Range: ${dist}m away (Max 10m Allowed)`;
+        btn.disabled = true;
+        btn.className = 'w-full bg-slate-400 text-white py-3 rounded-lg font-semibold cursor-not-allowed';
+      }
+    }
+
+    function fillCurrentGPSForParty() {
+      if (!navigator.geolocation) return alert('GPS not supported');
+      navigator.geolocation.getCurrentPosition((pos) => {
+        document.getElementById('party-lat').value = pos.coords.latitude.toFixed(6);
+        document.getElementById('party-lng').value = pos.coords.longitude.toFixed(6);
+      }, (err) => alert('GPS Error: ' + err.message), { enableHighAccuracy: true });
+    }
+
+    async function retagPartyHere(partyId, partyName) {
+      if (!confirm(`Kya aap "${partyName}" ki fixed location ko apni abhi ki current GPS location par set karna chahte hain?`)) return;
+      navigator.geolocation.getCurrentPosition(async (pos) => {
+        const res = await fetch(`/api/parties/${partyId}/geotag`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ latitude: pos.coords.latitude.toFixed(6), longitude: pos.coords.longitude.toFixed(6) })
+        });
+        if (res.ok) {
+          alert(`✅ "${partyName}" ki clinic location update ho gayi!`);
+          loadAllData();
+        }
+      }, (err) => alert('GPS Error: ' + err.message), { enableHighAccuracy: true });
+    }
+
+    async function updateTPStatus(id, status) {
+      await fetch(`/api/tour-plans/${id}/status`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status })
+      });
+      loadAllData();
+    }
+
+    async function punchInToday() {
+      const today = new Date().toISOString().split('T')[0];
+      const submitPunch = async (coords) => {
+        const res = await fetch('/api/attendance/punch-in', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            staff_name: currentUser.full_name,
+            role: currentUser.role,
+            att_date: today,
+            gps_coords: coords
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) return alert(data.error);
+        loadAllData();
+      };
+
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          (pos) => submitPunch(`${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)}`),
+          () => submitPunch('GPS Unavailable'),
+          { timeout: 5000 }
+        );
+      } else {
+        submitPunch('Web Check-In');
+      }
+    }
+
+    async function punchOutToday(id) {
+      await fetch(`/api/attendance/${id}/punch-out`, { method: 'PUT' });
+      loadAllData();
+    }
+
+    async function updateLeaveStatus(id, status) {
+      await fetch(`/api/leaves/${id}/status`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status })
+      });
+      loadAllData();
+    }
+
+    async function assignSenior(userId, newSenior) {
+      await fetch(`/api/users/${userId}/senior`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reports_to: newSenior })
+      });
+      loadAllData();
+    }
+
+    function showTab(tabName) {
+      document.querySelectorAll('.tab-section').forEach(el => el.classList.add('hidden'));
+      document.getElementById('tab-' + tabName).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isActive = btn.getAttribute('data-tab') === tabName;
+        btn.classList.toggle('bg-teal-800', isActive);
+        btn.classList.toggle('font-bold', isActive);
+      });
+      toggleMobileSidebar(false);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (tabName === 'dcr') captureGPS();
+      loadAllData();
+    }
+
+    document.querySelectorAll('input[type="date"]').forEach(inp => {
+      if (!inp.name.includes('expiry')) inp.value = new Date().toISOString().split('T')[0];
+    });
+
+    async function deleteRecord(endpoint) {
+      if (!['Admin', 'NSM', 'ZSM'].includes(currentUser.role)) return alert('Only Senior Admin/NSM/ZSM can delete records.');
+      if (!confirm('Are you sure you want to delete this record?')) return;
+      await fetch(endpoint, { method: 'DELETE' });
+      loadAllData();
+    }
+
+    function updateCartMaxLimit() {
+      const prodId = Number(document.getElementById('cart-product').value);
+      const qtyInput = document.getElementById('cart-qty');
+      const prod = allProducts.find(p => p.id === prodId);
+      if (prod) {
+        qtyInput.max = prod.stock_qty;
+        qtyInput.placeholder = `Max ${prod.stock_qty} available`;
+      } else {
+        qtyInput.removeAttribute('max');
+        qtyInput.placeholder = 'Billed Qty';
+      }
+    }
+
+    function addToCart() {
+      const prodId = Number(document.getElementById('cart-product').value);
+      const qty = Number(document.getElementById('cart-qty').value);
+      const freeQty = Number(document.getElementById('cart-free').value || 0);
+      if (!prodId || qty <= 0) return alert('Select a medicine and valid quantity.');
+
+      const prod = allProducts.find(p => p.id === prodId);
+      if (!prod) return;
+
+      const alreadyInCart = billCart
+        .filter(item => item.product_id === prodId)
+        .reduce((sum, item) => sum + item.qty + item.free_qty, 0);
+
+      const requestedTotal = qty + freeQty;
+      const remainingStock = prod.stock_qty - alreadyInCart;
+
+      if (requestedTotal > remainingStock) {
+        return alert(
+          `⛔ Stock Exceeded Alert!\n\nMedicine: ${prod.name} (${prod.batch_no})\nAvailable Stock: ${prod.stock_qty} units\nAlready in Bill: ${alreadyInCart} units\nRemaining Stock: ${remainingStock} units\n\nAap ${remainingStock} se zyada quantity bill nahi kar sakte!`
+        );
+      }
+
+      const taxable = +(prod.ptr * qty).toFixed(2);
+      const gstAmt = +((taxable * prod.gst_percent) / 100).toFixed(2);
+      const total = +(taxable + gstAmt).toFixed(2);
+
+      billCart.push({
+        product_id: prod.id,
+        name: prod.name,
+        batch_no: prod.batch_no,
+        qty,
+        free_qty: freeQty,
+        rate: prod.ptr,
+        gst_percent: prod.gst_percent,
+        taxable,
+        gstAmt,
+        total
+      });
+
+      document.getElementById('cart-qty').value = '';
+      document.getElementById('cart-free').value = '0';
+      renderCart();
+    }
+
+    function removeFromCart(idx) {
+      billCart.splice(idx, 1);
+      renderCart();
+    }
+
+    function renderCart() {
+      const tbody = document.getElementById('cart-table');
+      if (!billCart.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="p-3 text-center text-slate-400">No items added yet</td></tr>';
+        setText('cart-summary', 'Grand Total: ₹0.00');
+        return;
+      }
+      let grand = 0;
+      tbody.innerHTML = billCart.map((c, i) => {
+        grand += c.total;
+        return `<tr class="whitespace-nowrap">
+          <td class="p-2.5 font-medium">${c.name} (${c.batch_no})</td>
+          <td class="p-2.5">${c.qty} + ${c.free_qty} Free</td>
+          <td class="p-2.5">₹${c.rate}</td>
+          <td class="p-2.5">₹${c.taxable}</td>
+          <td class="p-2.5">${c.gst_percent}% (₹${c.gstAmt})</td>
+          <td class="p-2.5 font-bold">₹${c.total}</td>
+          <td class="p-2.5"><button onclick="removeFromCart(${i})" class="text-red-600 font-bold px-2">✕</button></td>
+        </tr>`;
+      }).join('');
+      setText('cart-summary', `Grand Total: ₹${grand.toFixed(2)}`);
+    }
+
+    async function submitInvoice() {
+      const party_name = document.getElementById('bill-party').value;
+      const order_date = document.getElementById('bill-date').value;
+      if (!party_name) return alert('Please select a Chemist or Stockist.');
+      if (!billCart.length) return alert('Add at least one medicine.');
+
+      const res = await fetch('/api/invoices', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ party_name, order_date, items: billCart })
+      });
+      const data = await res.json();
+      if (!res.ok) return alert(data.error || 'Error creating invoice');
+
+      billCart = [];
+      renderCart();
+      loadAllData();
+      alert(`GST Invoice ${data.invoice_no} Generated! Net Amount: ₹${data.grand_total}`);
+    }
+
+    function openPrintInvoice(invId) {
+      const inv = allInvoices.find(i => i.id === invId);
+      if (!inv) return;
+      const party = allParties.find(p => p.name === inv.party_name) || {};
+      const items = JSON.parse(inv.items_json || '[]');
+
+      setText('p-inv-no', inv.invoice_no);
+      setText('p-inv-date', 'Date: ' + inv.order_date);
+      setText('p-party-name', inv.party_name);
+      setText('p-party-details', `Address: ${party.area || '-'} | Mobile: ${party.contact || '-'} | GSTIN: ${party.specialty_or_gst || '-'} | DL No: ${party.dl_no || '-'}`);
+
+      document.getElementById('p-items-body').innerHTML = items.map((it, idx) => `<tr class="whitespace-nowrap">
+        <td class="border p-1.5">${idx + 1}</td>
+        <td class="border p-1.5 font-medium">${it.name}</td>
+        <td class="border p-1.5">${it.hsn_code}</td>
+        <td class="border p-1.5">${it.batch_no}</td>
+        <td class="border p-1.5">${it.expiry_date}</td>
+        <td class="border p-1.5">${it.qty} + ${it.free_qty || 0}</td>
+        <td class="border p-1.5">₹${it.rate}</td>
+        <td class="border p-1.5">₹${it.taxable}</td>
+        <td class="border p-1.5">${it.gst_percent}% (₹${it.gst_amt})</td>
+        <td class="border p-1.5 font-bold">₹${it.total}</td>
+      </tr>`).join('');
+
+      setText('p-sub', '₹' + inv.sub_total.toFixed(2));
+      setText('p-gst', '₹' + inv.gst_total.toFixed(2));
+      setText('p-grand', '₹' + inv.grand_total.toFixed(2));
+      document.getElementById('print-modal').classList.remove('hidden');
+    }
+
+    function closePrintModal() {
+      document.getElementById('print-modal').classList.add('hidden');
+    }
+
+    function getTransportBadge(mode) {
+      const icons = {
+        'Bike': '🏍️ Bike',
+        'Bus': '🚌 Bus',
+        'Train': '🚆 Train',
+        'Aeroplane': '✈️ Aeroplane',
+        'Car / Cab': '🚗 Car / Cab',
+        'Local / Auto': '🛺 Local / Auto'
+      };
+      return icons[mode] || `🚗 ${mode || 'Bike'}`;
+    }
+
+    // --- LOAD ALL DATA ---
+    async function loadAllData() {
+      if (!currentUser) return;
+      const isTopSenior = ['Admin', 'NSM', 'ZSM'].includes(currentUser.role);
+      const isManager = ['Admin', 'NSM', 'ZSM', 'RSM', 'ASM'].includes(currentUser.role);
+
+      const dash = await (await fetch('/api/dashboard')).json();
+      setText('stat-stock', (dash.totalStock || 0).toLocaleString());
+      setText('stat-sku-count', `${dash.totalProducts || 0} Formulations`);
+      setText('stat-sales', '₹' + (dash.totalSales || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 }));
+      setText('stat-inv-count', `${dash.totalInvoices || 0} GST Invoices`);
+      setText('stat-collected', '₹' + (dash.totalCollected || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 }));
+      const recRate = dash.totalSales > 0 ? Math.round((dash.totalCollected / dash.totalSales) * 100) : 0;
+      setText('stat-recovery-rate', `${recRate}% Collection Rate`);
+      setText('stat-pending', '₹' + (dash.totalPending || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 }));
+      setText('stat-visits', dash.totalVisits || 0);
+      setText('badge-pending-tp', dash.pendingTP || 0);
+      setText('badge-pending-lv', dash.pendingLeaves || 0);
+
+      // Products
+      allProducts = await (await fetch('/api/products')).json();
+      const prodTable = document.getElementById('table-products');
+      const cartSelect = document.getElementById('cart-product');
+      const dashProdBars = document.getElementById('dash-product-bars');
+      prodTable.innerHTML = '';
+      cartSelect.innerHTML = '<option value="">Select Medicine Batch</option>';
+      dashProdBars.innerHTML = '';
+      let alerts = [];
+      const maxStock = Math.max(...allProducts.map(p => p.stock_qty), 100);
+
+      allProducts.forEach(p => {
+        const daysToExpiry = Math.ceil((new Date(p.expiry_date) - new Date()) / (1000 * 60 * 60 * 24));
+        if (daysToExpiry <= 90) {
+          alerts.push(`<div class="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-900 flex flex-wrap justify-between items-center gap-1">
+            <span>⚠️ <b>${p.name}</b> (Batch: ${p.batch_no})</span>
+            <span class="font-bold">Exp: ${p.expiry_date} (${daysToExpiry} days)</span>
+          </div>`);
+        }
+
+        const pct = Math.min(100, Math.round((p.stock_qty / maxStock) * 100));
+        const stockVal = (p.stock_qty * p.ptr).toLocaleString('en-IN');
+        dashProdBars.innerHTML += `<div>
+          <div class="flex justify-between gap-2 mb-1">
+            <span class="font-semibold text-slate-700 truncate">${p.name} <span class="text-slate-400 font-normal">(${p.batch_no})</span></span>
+            <span class="font-bold text-teal-800 whitespace-nowrap">${p.stock_qty} u <span class="text-slate-400 font-normal">(₹${stockVal})</span></span>
+          </div>
+          <div class="w-full bg-slate-100 rounded-full h-2">
+            <div class="bg-teal-600 h-2 rounded-full" style="width: ${pct}%"></div>
+          </div>
+        </div>`;
+
+        prodTable.innerHTML += `<tr>
+          <td class="p-3 font-medium"><div class="font-bold text-slate-900 whitespace-nowrap">${p.name}</div><span class="text-xs text-slate-500">${p.salt}</span></td>
+          <td class="p-3 whitespace-nowrap">${p.hsn_code} / <b>${p.batch_no}</b></td>
+          <td class="p-3 whitespace-nowrap ${daysToExpiry <= 90 ? 'text-red-600 font-bold' : ''}">${p.expiry_date}</td>
+          <td class="p-3 whitespace-nowrap">₹${p.mrp} / ₹${p.ptr}</td>
+          <td class="p-3 whitespace-nowrap">${p.gst_percent}%</td>
+          <td class="p-3 font-bold whitespace-nowrap">${p.stock_qty}</td>
+          <td class="p-3 whitespace-nowrap">${isTopSenior ? `<button onclick="deleteRecord('/api/products/${p.id}')" class="text-red-600 text-xs font-semibold hover:underline">Delete</button>` : '-'}</td>
+        </tr>`;
+        cartSelect.innerHTML += `<option value="${p.id}">${p.name} - ${p.batch_no} (Stock: ${p.stock_qty} | PTR: ₹${p.ptr})</option>`;
+      });
+      document.getElementById('expiry-alerts').innerHTML = alerts.length ? alerts.join('') : '<p class="text-emerald-700">✅ All product batches have safe expiry timelines.</p>';
+
+      renderDCRCatalogue();
+      renderEDetailingGrid();
+
+      // Parties
+      allParties = await (await fetch('/api/parties')).json();
+      const partyTable = document.getElementById('table-parties');
+      const billParty = document.getElementById('bill-party');
+      const payParty = document.getElementById('payment-party-select');
+      const dcrParty = document.getElementById('dcr-party-select');
+      const mapChemSelect = document.getElementById('map-chemist-select');
+      const prevDcrParty = dcrParty.value;
+
+      partyTable.innerHTML = '';
+      billParty.innerHTML = '<option value="">Select Chemist / Stockist</option>';
+      payParty.innerHTML = '<option value="">Select Party</option>';
+      dcrParty.innerHTML = '<option value="">Select Visited Doctor / Chemist</option>';
+      mapChemSelect.innerHTML = '<option value="">Map Nearby Chemist (Optional)</option>';
+
+      const partyById = {};
+      allParties.forEach(pt => {
+        partyById[pt.id] = pt;
+        dcrParty.innerHTML += `<option value="${pt.id}">${pt.name} - ${pt.type} (${pt.area})</option>`;
+        if (pt.type !== 'Doctor') {
+          billParty.innerHTML += `<option value="${pt.name}">${pt.name} (${pt.type})</option>`;
+          payParty.innerHTML += `<option value="${pt.name}">${pt.name} (${pt.type})</option>`;
+        }
+        if (pt.type === 'Chemist') {
+          mapChemSelect.innerHTML += `<option value="${pt.id}">${pt.name} (${pt.area})</option>`;
+        }
+      });
+
+      const doctors = allParties.filter(p => p.type === 'Doctor');
+      const mappedChemistIds = new Set();
+
+      doctors.forEach(doc => {
+        const chem = doc.mapped_chemist_id ? partyById[doc.mapped_chemist_id] : null;
+        if (chem) mappedChemistIds.add(chem.id);
+
+        const doctorCell = `
+          <div class="font-bold text-slate-900 text-sm whitespace-nowrap">${doc.name}</div>
+          <div class="text-xs text-slate-600 mt-0.5 whitespace-nowrap">📞 ${doc.contact || '-'}</div>
+          <div class="inline-block mt-1 px-2 py-0.5 rounded bg-teal-50 text-teal-800 text-[11px] font-medium whitespace-nowrap">🩺 ${doc.specialty_or_gst || 'General Physician'}</div>
+        `;
+
+        const mappedHtml = chem
+          ? `<div class="p-2.5 rounded-lg bg-amber-50/70 border border-amber-200/80 whitespace-nowrap">
+               <div class="flex items-center gap-1.5">
+                 <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-200 text-amber-900">Chemist</span>
+                 <span class="font-bold text-slate-900 text-xs">${chem.name}</span>
+               </div>
+               <div class="text-[11px] text-slate-600 mt-1">📞 ${chem.contact} • GST: <span class="font-mono font-semibold">${chem.specialty_or_gst}</span></div>
+             </div>`
+          : `<span class="text-xs text-slate-400 whitespace-nowrap">No Chemist mapped</span>`;
+
+        const coordBadge = (doc.latitude && doc.longitude)
+          ? `<a href="https://www.google.com/maps?q=${doc.latitude},${doc.longitude}" target="_blank" class="text-xs font-mono text-blue-700 underline whitespace-nowrap">${doc.latitude}, ${doc.longitude}</a>`
+          : `<span class="text-xs text-rose-600 whitespace-nowrap">Not Tagged</span>`;
+
+        partyTable.innerHTML += `<tr>
+          <td class="p-3.5 align-top">${doctorCell}</td>
+          <td class="p-3.5 align-top">${mappedHtml}</td>
+          <td class="p-3.5 align-top font-medium text-slate-700 whitespace-nowrap">${doc.area}</td>
+          <td class="p-3.5 align-top">${coordBadge}</td>
+          <td class="p-3.5 align-top space-x-2 whitespace-nowrap">
+            ${isTopSenior ? `<button onclick="retagPartyHere(${doc.id}, '${doc.name}')" class="bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs font-medium">📍 Tag Here</button>` : ''}
+            ${isTopSenior ? `<button onclick="deleteRecord('/api/parties/${doc.id}')" class="text-red-600 text-xs font-semibold hover:underline">Delete</button>` : '-'}
+          </td>
+        </tr>`;
+      });
+
+      allParties.filter(p => p.type === 'Stockist' || (p.type === 'Chemist' && !mappedChemistIds.has(p.id))).forEach(pt => {
+        const linkedDoctors = doctors.filter(d => d.mapped_stockist_id === pt.id || d.mapped_chemist_id === pt.id);
+        const docListHtml = linkedDoctors.length
+          ? linkedDoctors.map(d => `
+              <div class="mb-1.5 last:mb-0 whitespace-nowrap">
+                <div class="font-bold text-slate-900 text-xs">🩺 ${d.name}</div>
+                <div class="text-[11px] text-slate-500">📞 ${d.contact} • ${d.specialty_or_gst}</div>
+              </div>
+            `).join('')
+          : `<div class="text-xs text-slate-500 italic whitespace-nowrap">Area Distribution Partner</div>`;
+
+        const coordBadge = (pt.latitude && pt.longitude)
+          ? `<a href="https://www.google.com/maps?q=${pt.latitude},${pt.longitude}" target="_blank" class="text-xs font-mono text-blue-700 underline whitespace-nowrap">${pt.latitude}, ${pt.longitude}</a>`
+          : `<span class="text-xs text-rose-600 whitespace-nowrap">Not Tagged</span>`;
+
+        const badgeStyle = pt.type === 'Stockist' ? 'bg-indigo-100 text-indigo-900' : 'bg-amber-100 text-amber-900';
+
+        partyTable.innerHTML += `<tr>
+          <td class="p-3.5 align-top">${docListHtml}</td>
+          <td class="p-3.5 align-top">
+            <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 whitespace-nowrap">
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${badgeStyle}">${pt.type}</span>
+              <span class="font-bold text-slate-900 text-xs ml-1">${pt.name}</span>
+              <div class="text-[11px] text-slate-600 mt-1">📞 ${pt.contact} • GST: <span class="font-mono font-semibold">${pt.specialty_or_gst}</span></div>
+            </div>
+          </td>
+          <td class="p-3.5 align-top font-medium text-slate-700 whitespace-nowrap">${pt.area}</td>
+          <td class="p-3.5 align-top">${coordBadge}</td>
+          <td class="p-3.5 align-top space-x-2 whitespace-nowrap">
+            ${isTopSenior ? `<button onclick="retagPartyHere(${pt.id}, '${pt.name}')" class="bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs font-medium">📍 Tag Here</button>` : ''}
+            ${isTopSenior ? `<button onclick="deleteRecord('/api/parties/${pt.id}')" class="text-red-600 text-xs font-semibold hover:underline">Delete</button>` : '-'}
+          </td>
+        </tr>`;
+      });
+
+      if (prevDcrParty) dcrParty.value = prevDcrParty;
+
+      // DCR Logs
+      const dcrUrl = currentUser.role === 'MR' ? `/api/dcr?role=MR&mr_name=${encodeURIComponent(currentUser.full_name)}` : '/api/dcr';
+      const dcrs = await (await fetch(dcrUrl)).json();
+      document.getElementById('dash-recent-dcr').innerHTML = dcrs.slice(0, 4).map(d => `
+        <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex justify-between items-center gap-2">
+          <div class="min-w-0">
+            <p class="font-bold text-slate-800 truncate">${d.mr_name} <span class="font-normal text-slate-500">visited</span> ${d.party_name}</p>
+            <p class="text-[11px] text-slate-500 truncate">${d.visit_date} • Detailed: <b>${d.detailed_products || '-'}</b></p>
+          </div>
+          <span class="px-2 py-1 rounded bg-emerald-100 text-emerald-800 font-bold text-[11px] flex-shrink-0">✅ ${d.distance_meters ?? 0}m</span>
+        </div>
+      `).join('');
+
+      document.getElementById('table-dcr').innerHTML = dcrs.map(d => {
+        const gpsLink = (d.latitude && d.longitude)
+          ? `<a href="https://www.google.com/maps?q=${d.latitude},${d.longitude}" target="_blank" class="inline-flex items-center gap-1 px-2 py-1 rounded bg-emerald-100 text-emerald-800 text-xs font-semibold hover:bg-emerald-200 whitespace-nowrap">
+               ✅ ${d.distance_meters ?? 0}m (Map)
+             </a>`
+          : `<span class="text-xs text-slate-400 whitespace-nowrap">No GPS</span>`;
+
+        const detailedBadges = (d.detailed_products && d.detailed_products !== '-')
+          ? d.detailed_products.split(',').map(item => `<span class="inline-block px-2 py-0.5 mr-1 mb-1 rounded bg-teal-100 text-teal-900 text-[11px] font-semibold whitespace-nowrap">💊 ${item.trim()}</span>`).join('')
+          : `<span class="text-xs text-slate-400">-</span>`;
+
+        return `<tr>
+          <td class="p-3 whitespace-nowrap">${d.visit_date}<br><span class="text-xs text-slate-500">${d.visit_time || ''}</span></td>
+          <td class="p-3 font-medium whitespace-nowrap">${d.mr_name}</td>
+          <td class="p-3 whitespace-nowrap">${d.party_name}</td>
+          <td class="p-3 whitespace-nowrap">${gpsLink}</td>
+          <td class="p-3 min-w-[180px]">${detailedBadges}</td>
+          <td class="p-3 whitespace-nowrap">${d.samples_given || '-'}</td>
+          <td class="p-3 min-w-[180px]">${d.remarks}</td>
+          <td class="p-3 whitespace-nowrap">${isTopSenior ? `<button onclick="deleteRecord('/api/dcr/${d.id}')" class="text-red-600 text-xs font-semibold hover:underline">Delete</button>` : '-'}</td>
+        </tr>`;
+      }).join('');
+
+      // Monthly Tour Plans + Calendar Grid
+      const tpUrl = currentUser.role === 'MR' ? `/api/tour-plans?role=MR&staff_name=${encodeURIComponent(currentUser.full_name)}` : '/api/tour-plans';
+      allTourPlans = await (await fetch(tpUrl)).json();
+
+      const calFilter = document.getElementById('cal-staff-filter');
+      const prevCalStaff = calFilter.value;
+      const uniqueStaff = [...new Set(allTourPlans.map(t => t.staff_name))];
+      calFilter.innerHTML = '<option value="ALL">All Field Staff</option>' +
+        uniqueStaff.map(name => `<option value="${name}">${name}</option>`).join('');
+      if (uniqueStaff.includes(prevCalStaff)) calFilter.value = prevCalStaff;
+
+      renderTPCalendar();
+
+      document.getElementById('table-tp').innerHTML = allTourPlans.map(t => {
+        const badgeColor = t.status === 'Approved' ? 'bg-emerald-100 text-emerald-800' : (t.status === 'Rejected' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800');
+        const stationBadge = t.station_type === 'Office Meeting'
+          ? 'bg-purple-100 text-purple-900 border border-purple-200'
+          : 'bg-blue-50 text-blue-800';
+
+        const actions = isManager && t.status === 'Pending'
+          ? `<button onclick="updateTPStatus(${t.id}, 'Approved')" class="bg-emerald-600 text-white px-2.5 py-1 rounded text-xs font-semibold">Approve</button>
+             <button onclick="updateTPStatus(${t.id}, 'Rejected')" class="bg-rose-600 text-white px-2.5 py-1 rounded text-xs font-semibold ml-1">Reject</button>`
+          : '-';
+
+        return `<tr>
+          <td class="p-3 font-medium whitespace-nowrap">${t.tour_date}<br><span class="text-[11px] text-slate-400">${t.plan_month}</span></td>
+          <td class="p-3 font-medium whitespace-nowrap">${t.staff_name} <span class="text-xs text-slate-500">(${t.role})</span></td>
+          <td class="p-3 space-y-1 whitespace-nowrap">
+            <div><span class="px-2 py-0.5 rounded text-xs font-semibold ${stationBadge}">${t.station_type}</span></div>
+            <div class="text-xs font-medium text-slate-700">${getTransportBadge(t.transport_mode)}</div>
+          </td>
+          <td class="p-3 font-medium text-slate-800 whitespace-nowrap">${t.route_area}</td>
+          <td class="p-3 text-xs min-w-[180px]">${t.planned_doctors}</td>
+          <td class="p-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded text-xs font-bold ${badgeColor}">${t.status}</span></td>
+          <td class="p-3 whitespace-nowrap">${actions}</td>
+        </tr>`;
+      }).join('');
+
+      // Attendance & Leaves
+      const attUrl = currentUser.role === 'MR' ? `/api/attendance?role=MR&staff_name=${encodeURIComponent(currentUser.full_name)}` : '/api/attendance';
+      const atts = await (await fetch(attUrl)).json();
+      document.getElementById('table-attendance').innerHTML = atts.map(a => `<tr class="whitespace-nowrap">
+        <td class="p-3 font-medium">${a.att_date}</td>
+        <td class="p-3">${a.staff_name} <span class="text-xs text-slate-500">(${a.role})</span></td>
+        <td class="p-3 font-mono text-emerald-700 font-bold">${a.punch_in}</td>
+        <td class="p-3 font-mono text-slate-700">${a.punch_out || '-'}</td>
+        <td class="p-3 font-mono text-xs">${a.gps_coords}</td>
+        <td class="p-3">
+          ${!a.punch_out && a.staff_name === currentUser.full_name
+            ? `<button onclick="punchOutToday(${a.id})" class="bg-rose-600 text-white px-2.5 py-1 rounded text-xs font-semibold">Punch-Out</button>`
+            : `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-xs font-bold">${a.status}</span>`}
+        </td>
+      </tr>`).join('');
+
+      const lvUrl = currentUser.role === 'MR' ? `/api/leaves?role=MR&staff_name=${encodeURIComponent(currentUser.full_name)}` : '/api/leaves';
+      const lvs = await (await fetch(lvUrl)).json();
+      document.getElementById('table-leaves').innerHTML = lvs.map(lv => {
+        const badgeColor = lv.status === 'Approved' ? 'bg-emerald-100 text-emerald-800' : (lv.status === 'Rejected' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800');
+        const actions = isManager && lv.status === 'Pending'
+          ? `<button onclick="updateLeaveStatus(${lv.id}, 'Approved')" class="bg-emerald-600 text-white px-2.5 py-1 rounded text-xs font-semibold">Approve</button>
+             <button onclick="updateLeaveStatus(${lv.id}, 'Rejected')" class="bg-rose-600 text-white px-2.5 py-1 rounded text-xs font-semibold ml-1">Reject</button>`
+          : '-';
+        return `<tr>
+          <td class="p-3 font-medium whitespace-nowrap">${lv.staff_name} <span class="text-xs text-slate-500">(${lv.role})</span></td>
+          <td class="p-3 font-semibold whitespace-nowrap">${lv.leave_type}</td>
+          <td class="p-3 text-xs whitespace-nowrap">${lv.from_date} to ${lv.to_date}</td>
+          <td class="p-3 min-w-[160px]">${lv.reason}</td>
+          <td class="p-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded text-xs font-bold ${badgeColor}">${lv.status}</span></td>
+          <td class="p-3 whitespace-nowrap">${actions}</td>
+        </tr>`;
+      }).join('');
+
+      // Invoices
+      allInvoices = await (await fetch('/api/invoices')).json();
+      document.getElementById('table-invoices').innerHTML = allInvoices.map(inv => {
+        const items = JSON.parse(inv.items_json || '[]');
+        return `<tr class="whitespace-nowrap">
+          <td class="p-3 font-mono font-bold text-teal-700">${inv.invoice_no}</td>
+          <td class="p-3">${inv.order_date}</td>
+          <td class="p-3 font-medium">${inv.party_name}</td>
+          <td class="p-3">${items.length} Medicine(s)</td>
+          <td class="p-3">₹${inv.sub_total}</td>
+          <td class="p-3">₹${inv.gst_total}</td>
+          <td class="p-3 font-bold">₹${inv.grand_total}</td>
+          <td class="p-3 space-x-2">
+            <button onclick="openPrintInvoice(${inv.id})" class="bg-slate-800 text-white px-2.5 py-1 rounded text-xs">Print PDF</button>
+            ${isTopSenior ? `<button onclick="deleteRecord('/api/invoices/${inv.id}')" class="text-red-600 text-xs font-semibold hover:underline">Cancel</button>` : ''}
+          </td>
+        </tr>`;
+      }).join('');
+
+      // Ledger & Dashboard Party Bars
+      const ledger = await (await fetch('/api/ledger')).json();
+      document.getElementById('dash-party-bars').innerHTML = ledger.slice(0, 6).map(l => {
+        const paidPct = l.billed > 0 ? Math.min(100, Math.round((l.paid / l.billed) * 100)) : 100;
+        return `<div>
+          <div class="flex justify-between gap-2 mb-1">
+            <span class="font-semibold text-slate-700 truncate">${l.name} <span class="text-[10px] px-1.5 py-0.5 bg-slate-100 rounded">${l.type}</span></span>
+            <span class="font-bold whitespace-nowrap ${l.balance > 0 ? 'text-rose-600' : 'text-emerald-600'}">Due: ₹${l.balance.toLocaleString('en-IN')}</span>
+          </div>
+          <div class="w-full bg-rose-100 rounded-full h-2">
+            <div class="bg-emerald-500 h-2 rounded-full" style="width: ${paidPct}%"></div>
+          </div>
+        </div>`;
+      }).join('');
+
+      document.getElementById('table-ledger').innerHTML = ledger.map(l => `<tr class="whitespace-nowrap">
+        <td class="p-3 font-medium">${l.name}</td>
+        <td class="p-3">${l.type}</td>
+        <td class="p-3">${l.area}</td>
+        <td class="p-3">₹${l.billed}</td>
+        <td class="p-3 text-emerald-700">₹${l.paid}</td>
+        <td class="p-3 font-bold ${l.balance > 0 ? 'text-rose-600' : 'text-emerald-700'}">₹${l.balance}</td>
+      </tr>`).join('');
+
+      const payments = await (await fetch('/api/payments')).json();
+      document.getElementById('table-payments').innerHTML = payments.map(py => `<tr class="whitespace-nowrap">
+        <td class="p-3">${py.payment_date}</td>
+        <td class="p-3 font-medium">${py.party_name}</td>
+        <td class="p-3">${py.mode}</td>
+        <td class="p-3">${py.ref_no || '-'}</td>
+        <td class="p-3 font-bold text-emerald-700">₹${py.amount}</td>
+        <td class="p-3">${isTopSenior ? `<button onclick="deleteRecord('/api/payments/${py.id}')" class="text-red-600 text-xs font-semibold hover:underline">Delete</button>` : '-'}</td>
+      </tr>`).join('');
+
+      // 6-Tier Hierarchy Users
+      if (['Admin', 'NSM', 'ZSM', 'RSM'].includes(currentUser.role)) {
+        allUsers = await (await fetch('/api/users')).json();
+        const seniorSelect = document.getElementById('user-senior-select');
+        seniorSelect.innerHTML = '<option value="Board of Directors">Reports To: Board / HQ</option>' +
+          allUsers.filter(u => u.role !== 'MR').map(u => `<option value="${u.full_name}">${u.full_name} (${u.role})</option>`).join('');
+
+        document.getElementById('table-users').innerHTML = allUsers.map(u => {
+          const seniorOptions = ['Board of Directors', ...allUsers.filter(s => s.id !== u.id && s.role !== 'MR').map(s => s.full_name)]
+            .map(name => `<option value="${name}" ${u.reports_to === name ? 'selected' : ''}>${name}</option>`).join('');
+
+          return `<tr class="whitespace-nowrap">
+            <td class="p-3">
+              <div class="flex items-center gap-2.5">
+                <img src="${getAvatarUrl(u.gender, u.full_name)}" class="w-9 h-9 rounded-full border border-slate-300 bg-white flex-shrink-0" />
+                <div>
+                  <div class="font-bold text-slate-900">${u.full_name}</div>
+                  <div class="text-[11px] text-slate-500">${u.gender || 'Male'}</div>
+                </div>
+              </div>
+            </td>
+            <td class="p-3 font-mono">${u.username}</td>
+            <td class="p-3"><span class="px-2 py-0.5 rounded text-xs font-bold bg-indigo-100 text-indigo-800">${u.role}</span></td>
+            <td class="p-3 font-semibold text-teal-900">${u.reports_to || '-'}</td>
+            <td class="p-3">${u.territory}</td>
+            <td class="p-3">
+              <select onchange="assignSenior(${u.id}, this.value)" class="border p-1.5 rounded text-xs bg-slate-50">
+                ${seniorOptions}
+              </select>
+            </td>
+          </tr>`;
+        }).join('');
+      }
+    }
+
+    function bindForm(formId, endpoint) {
+      document.getElementById(formId).addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const data = Object.fromEntries(new FormData(e.target).entries());
+
+        if (formId === 'form-dcr') {
+          if (selectedCatalogueProducts.size === 0) {
+            return alert('Please select at least one product from the Visual Aid Catalogue that was detailed to the Doctor.');
+          }
+          data.detailed_products = Array.from(selectedCatalogueProducts).join(', ');
+        }
+
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        const result = await res.json();
+        if (!res.ok) return alert(result.error || 'Error saving data');
+
+        const savedMrName = document.getElementById('dcr-mr-name').value;
+        e.target.reset();
+        document.getElementById('tp-staff-name').value = currentUser.full_name;
+        document.getElementById('tp-role').value = currentUser.role;
+        document.getElementById('lv-staff-name').value = currentUser.full_name;
+        document.getElementById('lv-role').value = currentUser.role;
+
+        if (formId === 'form-dcr') {
+          selectedCatalogueProducts.clear();
+          renderDCRCatalogue();
+          document.getElementById('dcr-mr-name').value = savedMrName;
+          captureGPS();
+        }
+        loadAllData();
+      });
+    }
+
+    bindForm('form-product', '/api/products');
+    bindForm('form-party', '/api/parties');
+    bindForm('form-dcr', '/api/dcr');
+    bindForm('form-tp', '/api/tour-plans');
+    bindForm('form-leave', '/api/leaves');
+    bindForm('form-payment', '/api/payments');
+    bindForm('form-user', '/api/users');
+
+    const savedSession = localStorage.getItem('pharma_user');
+    if (savedSession) {
+      currentUser = JSON.parse(savedSession);
+      applyRoleUI();
+      triggerLoginGreeting(currentUser.full_name, false);
+    }
+  </script>
+</body>
+</html>
