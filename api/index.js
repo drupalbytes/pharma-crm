@@ -1,5 +1,5 @@
 const express = require('express');
-const initSqlJs = require('sql.js/dist/sql-asm.js')
+const initSqlJs = require('sql.js/dist/sql-asm.js');
 const fs = require('fs');
 const path = require('path');
 
@@ -8,12 +8,12 @@ const PORT = process.env.PORT || 3000;
 const IS_VERCEL = Boolean(process.env.VERCEL);
 const DB_FILE = IS_VERCEL
   ? path.join('/tmp', 'pharma_crm.db')
-  : path.join(__dirname, 'pharma_crm.db');
+  : path.join(__dirname, '..', 'pharma_crm.db');
 const GEOFENCE_RADIUS_METERS = 10;
 
 // Allow large JSON payloads so custom E-Detailing images (base64) can be uploaded via UI
 app.use(express.json({ limit: '25mb' }));
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(path.join(__dirname, '..', 'public')));
 
 let db;
 let dbReadyPromise = null;
@@ -65,9 +65,7 @@ async function initDatabase() {
   if (db) return;
   if (!dbReadyPromise) {
     dbReadyPromise = (async () => {
-      const SQL = await initSqlJs({
-        locateFile: (file) => path.join(path.dirname(require.resolve('sql.js')), file)
-      });
+      const SQL = await initSqlJs();
 
       if (fs.existsSync(DB_FILE)) {
         const fileBuffer = fs.readFileSync(DB_FILE);
