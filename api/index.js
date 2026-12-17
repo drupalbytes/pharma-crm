@@ -61,6 +61,19 @@ function getDistanceInMeters(lat1, lon1, lat2, lon2) {
   return +(R * c).toFixed(2);
 }
 
+const DEMO_KYC_DATA = [
+  ['admin', '1988-10-09', '2020-01-15', '9835010001', '451289630001', 'AABPK1001A'],
+  ['nsm_alok', '1978-12-17', '2021-03-10', '9835010002', '451289630002', 'AABPS1002B'],
+  ['zsm_rajesh', '1982-08-25', '2021-07-01', '9835010003', '451289630003', 'AABPM1003C'],
+  ['rsm_sanjay', '1985-11-14', '2022-02-15', '9835010004', '451289630004', 'AABPT1004D'],
+  ['asm_vikash', '1989-02-20', '2022-09-01', '9835010005', '451289630005', 'AABPJ1005E'],
+  ['mr_amit', '1994-06-18', '2023-05-10', '9835010006', '451289630006', 'AABPK1006F'],
+  ['mr_rahul', '1995-09-05', '2023-08-20', '9835010007', '451289630007', 'AABPS1007G'],
+  ['mr_deepak', '1993-12-30', '2024-01-05', '9835010008', '451289630008', 'AABPT1008H'],
+  ['mr_sonu', '1996-03-22', '2024-06-15', '9835010009', '451289630009', 'AABPS1009J'],
+  ['mr_priya', '1997-07-11', '2024-11-01', '9835010010', '451289630010', 'AABPK1010K']
+];
+
 async function initDatabase() {
   if (db) return;
   if (!dbReadyPromise) {
@@ -83,7 +96,12 @@ async function initDatabase() {
           gender TEXT DEFAULT 'Male',
           role TEXT NOT NULL,
           reports_to TEXT,
-          territory TEXT
+          territory TEXT,
+          dob TEXT DEFAULT '',
+          doj TEXT DEFAULT '',
+          mobile TEXT DEFAULT '',
+          aadhar_no TEXT DEFAULT '',
+          pan_no TEXT DEFAULT ''
         );
         CREATE TABLE IF NOT EXISTS products (
           id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -185,6 +203,11 @@ async function initDatabase() {
       // Safe migrations for older DB files
       const migrations = [
         "ALTER TABLE users ADD COLUMN gender TEXT DEFAULT 'Male'",
+        "ALTER TABLE users ADD COLUMN dob TEXT DEFAULT ''",
+        "ALTER TABLE users ADD COLUMN doj TEXT DEFAULT ''",
+        "ALTER TABLE users ADD COLUMN mobile TEXT DEFAULT ''",
+        "ALTER TABLE users ADD COLUMN aadhar_no TEXT DEFAULT ''",
+        "ALTER TABLE users ADD COLUMN pan_no TEXT DEFAULT ''",
         "ALTER TABLE dcr_logs ADD COLUMN detailed_products TEXT",
         "ALTER TABLE parties ADD COLUMN mapped_chemist_id INTEGER",
         "ALTER TABLE parties ADD COLUMN mapped_stockist_id INTEGER"
@@ -199,17 +222,17 @@ async function initDatabase() {
       const userCount = queryGet("SELECT COUNT(*) AS count FROM users");
       if (!userCount || userCount.count === 0) {
         db.exec(`
-          INSERT INTO users (username, password, full_name, gender, role, reports_to, territory) VALUES 
-            ('admin', '1234', 'Ranjan Kumar (MD / Admin)', 'Male', 'Admin', 'Board of Directors', 'All India Corporate HQ'),
-            ('nsm_alok', '1234', 'Dr. Alok Sinha (NSM / VP Sales)', 'Male', 'NSM', 'Ranjan Kumar (MD / Admin)', 'Pan India Operations'),
-            ('zsm_rajesh', '1234', 'Rajesh Mishra (ZSM)', 'Male', 'ZSM', 'Dr. Alok Sinha (NSM / VP Sales)', 'East Zone (Bihar & Jharkhand)'),
-            ('rsm_sanjay', '1234', 'Sanjay Tiwari (RSM)', 'Male', 'RSM', 'Rajesh Mishra (ZSM)', 'Tirhut & Mithila Region'),
-            ('asm_vikash', '1234', 'Vikash Jha (ASM)', 'Male', 'ASM', 'Sanjay Tiwari (RSM)', 'Muzaffarpur - Sitamarhi Division'),
-            ('mr_amit', '1234', 'Amit Kumar', 'Male', 'MR', 'Vikash Jha (ASM)', 'Juran Chapra - Brahmpura HQ'),
-            ('mr_rahul', '1234', 'Rahul Singh', 'Male', 'MR', 'Vikash Jha (ASM)', 'Mithanpura - Saraiya Ex-HQ'),
-            ('mr_deepak', '1234', 'Deepak Thakur', 'Male', 'MR', 'Vikash Jha (ASM)', 'Bhagwanpur - Motipur Ex-HQ'),
-            ('mr_sonu', '1234', 'Sonu Srivastava', 'Male', 'MR', 'Vikash Jha (ASM)', 'Sitamarhi - Dumra Outstation'),
-            ('mr_priya', '1234', 'Priya Kumari', 'Female', 'MR', 'Vikash Jha (ASM)', 'Collectorate - Kalyani HQ');
+          INSERT INTO users (username, password, full_name, gender, role, reports_to, territory, dob, doj, mobile, aadhar_no, pan_no) VALUES 
+            ('admin', '1234', 'Ranjan Kumar (MD / Admin)', 'Male', 'Admin', 'Board of Directors', 'All India Corporate HQ', '1988-10-09', '2020-01-15', '9835010001', '451289630001', 'AABPK1001A'),
+            ('nsm_alok', '1234', 'Dr. Alok Sinha (NSM / VP Sales)', 'Male', 'NSM', 'Ranjan Kumar (MD / Admin)', 'Pan India Operations', '1978-12-17', '2021-03-10', '9835010002', '451289630002', 'AABPS1002B'),
+            ('zsm_rajesh', '1234', 'Rajesh Mishra (ZSM)', 'Male', 'ZSM', 'Dr. Alok Sinha (NSM / VP Sales)', 'East Zone (Bihar & Jharkhand)', '1982-08-25', '2021-07-01', '9835010003', '451289630003', 'AABPM1003C'),
+            ('rsm_sanjay', '1234', 'Sanjay Tiwari (RSM)', 'Male', 'RSM', 'Rajesh Mishra (ZSM)', 'Tirhut & Mithila Region', '1985-11-14', '2022-02-15', '9835010004', '451289630004', 'AABPT1004D'),
+            ('asm_vikash', '1234', 'Vikash Jha (ASM)', 'Male', 'ASM', 'Sanjay Tiwari (RSM)', 'Muzaffarpur - Sitamarhi Division', '1989-02-20', '2022-09-01', '9835010005', '451289630005', 'AABPJ1005E'),
+            ('mr_amit', '1234', 'Amit Kumar', 'Male', 'MR', 'Vikash Jha (ASM)', 'Juran Chapra - Brahmpura HQ', '1994-06-18', '2023-05-10', '9835010006', '451289630006', 'AABPK1006F'),
+            ('mr_rahul', '1234', 'Rahul Singh', 'Male', 'MR', 'Vikash Jha (ASM)', 'Mithanpura - Saraiya Ex-HQ', '1995-09-05', '2023-08-20', '9835010007', '451289630007', 'AABPS1007G'),
+            ('mr_deepak', '1234', 'Deepak Thakur', 'Male', 'MR', 'Vikash Jha (ASM)', 'Bhagwanpur - Motipur Ex-HQ', '1993-12-30', '2024-01-05', '9835010008', '451289630008', 'AABPT1008H'),
+            ('mr_sonu', '1234', 'Sonu Srivastava', 'Male', 'MR', 'Vikash Jha (ASM)', 'Sitamarhi - Dumra Outstation', '1996-03-22', '2024-06-15', '9835010009', '451289630009', 'AABPS1009J'),
+            ('mr_priya', '1234', 'Priya Kumari', 'Female', 'MR', 'Vikash Jha (ASM)', 'Collectorate - Kalyani HQ', '1997-07-11', '2024-11-01', '9835010010', '451289630010', 'AABPK1010K');
 
           INSERT INTO products (name, salt, hsn_code, batch_no, expiry_date, mrp, ptr, gst_percent, stock_qty) VALUES 
             ('Rabansh-DSR Capsules', 'Rabeprazole 20mg + Domperidone 30mg SR', '3004', 'RBD-101', '2027-09-30', 145.00, 102.00, 12, 950),
@@ -283,6 +306,21 @@ async function initDatabase() {
             ('National Pharma', 10000.00, 'NEFT/RTGS', '2026-12-11', 'SBIN2634598120');
         `);
         saveDB();
+      } else {
+        // Backfill dummy DOB, DOJ, Mobile, Aadhaar, PAN for existing users if empty
+        for (const [uname, dob, doj, mobile, aadhar, pan] of DEMO_KYC_DATA) {
+          db.run(
+            `UPDATE users SET
+               dob = CASE WHEN dob IS NULL OR dob = '' THEN ? ELSE dob END,
+               doj = CASE WHEN doj IS NULL OR doj = '' THEN ? ELSE doj END,
+               mobile = CASE WHEN mobile IS NULL OR mobile = '' THEN ? ELSE mobile END,
+               aadhar_no = CASE WHEN aadhar_no IS NULL OR aadhar_no = '' THEN ? ELSE aadhar_no END,
+               pan_no = CASE WHEN pan_no IS NULL OR pan_no = '' THEN ? ELSE pan_no END
+             WHERE username = ?`,
+            [dob, doj, mobile, aadhar, pan, uname]
+          );
+        }
+        saveDB();
       }
     })();
   }
@@ -320,21 +358,26 @@ app.post('/api/admin/clear-demo', (req, res) => {
 // --- AUTH & HIERARCHY ---
 app.post('/api/login', (req, res) => {
   const { username, password } = req.body;
-  const user = queryGet("SELECT id, username, full_name, gender, role, reports_to, territory FROM users WHERE username = ? AND password = ?", [username, password]);
+  const user = queryGet(
+    "SELECT id, username, full_name, gender, role, reports_to, territory, dob, doj, mobile, aadhar_no, pan_no FROM users WHERE username = ? AND password = ?",
+    [username, password]
+  );
   if (!user) return res.status(401).json({ error: "Invalid Username or Password" });
   res.json(user);
 });
 
 app.get('/api/users', (req, res) => {
-  res.json(queryAll("SELECT id, username, full_name, gender, role, reports_to, territory FROM users ORDER BY id ASC"));
+  res.json(
+    queryAll("SELECT id, username, full_name, gender, role, reports_to, territory, dob, doj, mobile, aadhar_no, pan_no FROM users ORDER BY id ASC")
+  );
 });
 
 app.post('/api/users', (req, res) => {
-  const { username, password, full_name, gender, role, reports_to, territory } = req.body;
+  const { username, password, full_name, gender, role, reports_to, territory, dob, doj, mobile, aadhar_no, pan_no } = req.body;
   try {
     runSql(
-      `INSERT INTO users (username, password, full_name, gender, role, reports_to, territory) VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      [username, password, full_name, gender || 'Male', role, reports_to || '-', territory]
+      `INSERT INTO users (username, password, full_name, gender, role, reports_to, territory, dob, doj, mobile, aadhar_no, pan_no) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [username, password, full_name, gender || 'Male', role, reports_to || '-', territory, dob || '', doj || '', mobile || '', aadhar_no || '', (pan_no || '').toUpperCase()]
     );
     res.json({ success: true });
   } catch (e) {
@@ -343,16 +386,17 @@ app.post('/api/users', (req, res) => {
 });
 
 app.put('/api/users/:id', (req, res) => {
-  const { full_name, gender, role, reports_to, territory, password } = req.body;
+  const { full_name, gender, role, reports_to, territory, password, dob, doj, mobile, aadhar_no, pan_no } = req.body;
+  const panUpper = (pan_no || '').toUpperCase();
   if (password && password.trim()) {
     runSql(
-      "UPDATE users SET full_name = ?, gender = ?, role = ?, reports_to = ?, territory = ?, password = ? WHERE id = ?",
-      [full_name, gender, role, reports_to, territory, password.trim(), Number(req.params.id)]
+      "UPDATE users SET full_name = ?, gender = ?, role = ?, reports_to = ?, territory = ?, dob = ?, doj = ?, mobile = ?, aadhar_no = ?, pan_no = ?, password = ? WHERE id = ?",
+      [full_name, gender, role, reports_to, territory, dob || '', doj || '', mobile || '', aadhar_no || '', panUpper, password.trim(), Number(req.params.id)]
     );
   } else {
     runSql(
-      "UPDATE users SET full_name = ?, gender = ?, role = ?, reports_to = ?, territory = ? WHERE id = ?",
-      [full_name, gender, role, reports_to, territory, Number(req.params.id)]
+      "UPDATE users SET full_name = ?, gender = ?, role = ?, reports_to = ?, territory = ?, dob = ?, doj = ?, mobile = ?, aadhar_no = ?, pan_no = ? WHERE id = ?",
+      [full_name, gender, role, reports_to, territory, dob || '', doj || '', mobile || '', aadhar_no || '', panUpper, Number(req.params.id)]
     );
   }
   res.json({ success: true });

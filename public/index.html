@@ -13,6 +13,21 @@
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
     }
+    .sidebar-wave {
+      background: linear-gradient(180deg, #063b42 0%, #052e36 55%, #042228 100%);
+      position: relative;
+    }
+    .sidebar-wave::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 180px;
+      pointer-events: none;
+      background: radial-gradient(circle at 20% 90%, rgba(20, 184, 166, 0.25), transparent 60%),
+                  radial-gradient(circle at 80% 70%, rgba(16, 185, 129, 0.18), transparent 55%);
+    }
     @media print {
       body * { visibility: hidden; }
       #print-modal, #print-modal * { visibility: visible; }
@@ -107,13 +122,13 @@
   <div id="app-shell" class="min-h-screen flex flex-col md:flex-row hidden">
 
     <!-- MOBILE STICKY TOP HEADER -->
-    <header class="md:hidden sticky top-0 z-30 bg-teal-950 text-white px-3.5 py-2.5 flex items-center justify-between shadow-md border-b border-teal-900">
+    <header class="md:hidden sticky top-0 z-30 bg-[#052e36] text-white px-3.5 py-2.5 flex items-center justify-between shadow-md border-b border-teal-900">
       <div class="flex items-center gap-2.5">
         <button onclick="toggleMobileSidebar(true)" aria-label="Open Menu" class="p-2 rounded-lg bg-teal-900 hover:bg-teal-800 text-white font-bold text-base leading-none">
           ☰
         </button>
-        <div class="bg-white rounded-lg px-2 py-1 flex items-center">
-          <img src="/pharmasync-logo.png" alt="PharmaSync CRM" class="h-6 object-contain" />
+        <div class="bg-white rounded-full px-2.5 py-1 flex items-center">
+          <img src="/pharmasync-logo.png" alt="PharmaSync CRM" class="h-5 object-contain" />
         </div>
       </div>
       <div class="flex items-center gap-2">
@@ -128,159 +143,219 @@
     <!-- MOBILE SIDEBAR BACKDROP -->
     <div id="mobile-sidebar-backdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-black/60 z-40 hidden md:hidden"></div>
 
-    <!-- SIDEBAR (Slide-over Drawer on Mobile, Fixed Column on Desktop) -->
-    <aside id="app-sidebar" class="fixed inset-y-0 left-0 z-50 w-72 md:w-64 bg-teal-950 text-white flex-shrink-0 flex flex-col justify-between transform -translate-x-full md:translate-x-0 md:static transition-transform duration-200 ease-in-out overflow-y-auto">
-      <div>
-        <div class="p-4 sm:p-5 border-b border-teal-900">
+    <!-- SIDEBAR -->
+    <aside id="app-sidebar" class="sidebar-wave fixed inset-y-0 left-0 z-50 w-72 md:w-64 text-white flex-shrink-0 flex flex-col justify-between transform -translate-x-full md:translate-x-0 md:static transition-transform duration-200 ease-in-out overflow-y-auto shadow-xl">
+      <div class="relative z-10">
+        <div class="p-4 sm:p-5 border-b border-white/10">
           <div class="flex items-center justify-between gap-2">
-            <div class="bg-white rounded-xl p-1.5 flex-1 flex items-center justify-center shadow-sm">
+            <div class="bg-white rounded-2xl px-3 py-2 flex-1 flex items-center justify-center shadow-md">
               <img src="/pharmasync-logo.png" alt="PharmaSync CRM" class="h-8 object-contain" />
             </div>
             <button onclick="toggleMobileSidebar(false)" class="md:hidden p-2 rounded-lg bg-teal-900 text-teal-200 hover:text-white text-xs font-bold">✕</button>
           </div>
-          <p class="text-[10px] text-teal-300 text-center mt-1.5 tracking-wide">Field, MTP &amp; GST Billing Suite</p>
 
           <!-- User Profile Card -->
-          <div class="mt-4 bg-teal-900/90 border border-teal-800 p-3 rounded-xl flex items-center gap-3">
-            <img id="sidebar-avatar" src="" alt="Profile" class="w-11 h-11 rounded-full border-2 border-teal-400 bg-white flex-shrink-0" />
+          <div class="mt-5 flex items-center gap-3 px-1">
+            <img id="sidebar-avatar" src="" alt="Profile" class="w-12 h-12 rounded-full border-2 border-teal-300/70 bg-white flex-shrink-0 shadow" />
             <div class="min-w-0">
               <p id="user-display-name" class="font-bold text-white text-xs truncate"></p>
-              <p id="user-display-role" class="text-teal-300 text-[10px] truncate mt-0.5"></p>
-              <button onclick="openProfileModal(); toggleMobileSidebar(false);" class="mt-1.5 px-3 py-0.5 rounded-full bg-sky-500 hover:bg-sky-400 text-white text-[10px] font-bold shadow-sm transition">
-                View Profile
+              <p id="user-display-role" class="text-teal-200/80 text-[10px] leading-tight mt-0.5 line-clamp-2"></p>
+              <button onclick="openProfileModal(); toggleMobileSidebar(false);" class="mt-2 px-3 py-0.5 rounded-full bg-teal-800/80 hover:bg-teal-700 border border-teal-500/40 text-teal-100 text-[10px] font-semibold transition inline-flex items-center gap-1">
+                View Profile <span>→</span>
               </button>
             </div>
           </div>
         </div>
 
-        <nav class="p-3 space-y-1 text-sm">
-          <button data-tab="dashboard" data-roles="Admin,NSM,ZSM,RSM,ASM" onclick="showTab('dashboard')" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-lg hover:bg-teal-900 transition">📊 1. Executive Dashboard</button>
-          <button data-tab="inventory" data-roles="Admin,NSM,ZSM,RSM,ASM" onclick="showTab('inventory')" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-lg hover:bg-teal-900 transition">💊 2. Product &amp; Batch Stock</button>
-          <button data-tab="parties" data-roles="Admin,NSM,ZSM,RSM,ASM,MR" onclick="showTab('parties')" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-lg hover:bg-teal-900 transition">🏥 3. Doctor &amp; Chemist Master</button>
-          <button data-tab="edetailing" data-roles="Admin,NSM,ZSM,RSM,ASM,MR" onclick="showTab('edetailing')" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-lg bg-teal-900/70 border border-teal-700/70 hover:bg-teal-800 transition font-medium text-teal-100">📱 4. E-Detailing (Visual Aid)</button>
-          <button data-tab="dcr" data-roles="Admin,NSM,ZSM,RSM,ASM,MR" onclick="showTab('dcr')" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-lg hover:bg-teal-900 transition">📍 5. MR 10m Geofence DCR</button>
-          <button data-tab="tp" data-roles="Admin,NSM,ZSM,RSM,ASM,MR" onclick="showTab('tp')" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-lg hover:bg-teal-900 transition">🗓️ 6. Monthly Tour Plan (TP)</button>
-          <button data-tab="attendance" data-roles="Admin,NSM,ZSM,RSM,ASM,MR" onclick="showTab('attendance')" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-lg hover:bg-teal-900 transition">🕒 7. Attendance &amp; Leaves</button>
-          <button data-tab="orders" data-roles="Admin,NSM,ZSM,RSM,ASM" onclick="showTab('orders')" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-lg hover:bg-teal-900 transition">🧾 8. Multi-Item GST Billing</button>
-          <button data-tab="payments" data-roles="Admin,NSM,ZSM" onclick="showTab('payments')" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-lg hover:bg-teal-900 transition">💰 9. Payment &amp; Party Ledger</button>
-          <button data-tab="users" data-roles="Admin,NSM,ZSM,RSM" onclick="showTab('users')" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-lg hover:bg-teal-900 transition">👥 10. Senior &amp; Field Hierarchy</button>
+        <nav class="p-3 space-y-1 text-xs sm:text-[13px]">
+          <button data-tab="dashboard" data-roles="Admin,NSM,ZSM,RSM,ASM" onclick="showTab('dashboard')" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 transition flex items-center gap-2.5"><span>🏠</span> 1. Executive Dashboard</button>
+          <button data-tab="inventory" data-roles="Admin,NSM,ZSM,RSM,ASM" onclick="showTab('inventory')" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 transition flex items-center gap-2.5"><span>📦</span> 2. Product &amp; Batch Stock</button>
+          <button data-tab="parties" data-roles="Admin,NSM,ZSM,RSM,ASM,MR" onclick="showTab('parties')" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 transition flex items-center gap-2.5"><span>🏥</span> 3. Doctor &amp; Chemist Master</button>
+          <button data-tab="edetailing" data-roles="Admin,NSM,ZSM,RSM,ASM,MR" onclick="showTab('edetailing')" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 transition flex items-center gap-2.5"><span>📱</span> 4. E-Detailing (Visual Aid)</button>
+          <button data-tab="dcr" data-roles="Admin,NSM,ZSM,RSM,ASM,MR" onclick="showTab('dcr')" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 transition flex items-center gap-2.5"><span>📍</span> 5. MR 10m Geofence DCR</button>
+          <button data-tab="tp" data-roles="Admin,NSM,ZSM,RSM,ASM,MR" onclick="showTab('tp')" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 transition flex items-center gap-2.5"><span>🗓️</span> 6. Monthly Tour Plan (TP)</button>
+          <button data-tab="attendance" data-roles="Admin,NSM,ZSM,RSM,ASM,MR" onclick="showTab('attendance')" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 transition flex items-center gap-2.5"><span>🕒</span> 7. Attendance &amp; Leaves</button>
+          <button data-tab="orders" data-roles="Admin,NSM,ZSM,RSM,ASM" onclick="showTab('orders')" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 transition flex items-center gap-2.5"><span>🧾</span> 8. Multi-Item GST Billing</button>
+          <button data-tab="payments" data-roles="Admin,NSM,ZSM" onclick="showTab('payments')" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 transition flex items-center gap-2.5"><span>💰</span> 9. Payment &amp; Party Ledger</button>
+          <button data-tab="users" data-roles="Admin,NSM,ZSM,RSM" onclick="showTab('users')" class="nav-btn w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-white/10 transition flex items-center gap-2.5"><span>👥</span> 10. Senior &amp; Field Hierarchy</button>
         </nav>
       </div>
-      <div class="p-4 border-t border-teal-900">
-        <button onclick="logout()" class="w-full bg-rose-600 hover:bg-rose-700 text-white py-2.5 rounded-lg text-xs font-semibold transition">Logout / Switch Role</button>
+      <!-- TODAY'S BIRTHDAY WIDGET (Bottom-Left Sidebar) -->
+      <div id="sidebar-birthday-box" class="relative z-10 mx-3 mb-2 hidden">
+        <div class="bg-gradient-to-br from-amber-500/20 via-rose-500/20 to-teal-900/40 border border-amber-300/40 rounded-2xl p-3 shadow-lg backdrop-blur-sm">
+          <div class="flex items-center gap-2 mb-1.5">
+            <span class="text-lg animate-bounce">🎂</span>
+            <p class="text-[11px] font-extrabold uppercase tracking-wider text-amber-300">Happy Birthday!</p>
+          </div>
+          <div id="sidebar-birthday-list" class="space-y-1.5"></div>
+        </div>
+      </div>
+      <div class="relative z-10 p-4">
+        <button onclick="logout()" class="w-full bg-rose-600 hover:bg-rose-700 text-white py-2.5 rounded-xl text-xs font-bold shadow-lg transition flex items-center justify-center gap-2">
+          <span>↩</span> Logout / Switch Role
+        </button>
       </div>
     </aside>
 
     <!-- Main Content -->
-    <main class="flex-1 min-w-0 p-3.5 sm:p-6 overflow-x-hidden">
+    <main class="flex-1 min-w-0 p-3.5 sm:p-5 lg:p-6 overflow-x-hidden">
 
       <!-- TAB 1: EXECUTIVE DASHBOARD -->
-      <section id="tab-dashboard" class="tab-section hidden space-y-5 sm:space-y-6">
-        <div class="bg-gradient-to-r from-teal-900 via-teal-800 to-emerald-800 text-white p-4 sm:p-6 rounded-2xl shadow-md flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
-          <div>
-            <p class="text-[11px] sm:text-xs uppercase tracking-widest text-teal-200 font-semibold">Live Commercial &amp; Field Telemetry</p>
-            <h2 id="dash-greeting-title" class="text-xl sm:text-2xl md:text-3xl font-extrabold mt-1">PharmaSync Executive Command Center</h2>
-            <p id="dash-welcome-sub" class="text-xs text-teal-100 mt-1"></p>
+      <section id="tab-dashboard" class="tab-section hidden space-y-5">
+        <!-- Hero Banner -->
+        <div class="bg-gradient-to-r from-[#074d56] via-[#0a6c68] to-[#10b981] text-white p-5 sm:p-6 rounded-2xl shadow-lg flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4 relative overflow-hidden">
+          <div class="relative z-10">
+            <div class="flex flex-wrap items-center gap-2 text-[11px] font-semibold text-teal-100">
+              <span class="uppercase tracking-wider">Live Commercial &amp; Field Telemetry</span>
+              <span class="hidden sm:inline opacity-40">|</span>
+              <span id="live-date-pill" class="inline-flex items-center gap-1 bg-white/15 px-2.5 py-0.5 rounded-full backdrop-blur-sm"></span>
+              <span id="live-time-pill" class="inline-flex items-center gap-1 bg-white/15 px-2.5 py-0.5 rounded-full backdrop-blur-sm"></span>
+            </div>
+            <h2 id="dash-greeting-title" class="text-xl sm:text-2xl lg:text-[28px] font-extrabold mt-1.5 tracking-tight">PharmaSync Executive Command Center</h2>
+            <p id="dash-welcome-sub" class="text-xs text-teal-50/90 mt-1"></p>
           </div>
-          <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 w-full lg:w-auto">
-            <button onclick="showTab('edetailing')" class="bg-sky-400 text-slate-950 px-3 py-2 rounded-lg text-xs font-bold shadow hover:bg-sky-300 text-center">
+          <div class="relative z-10 grid grid-cols-2 sm:flex sm:flex-wrap gap-2 w-full xl:w-auto">
+            <button onclick="showTab('edetailing')" class="bg-sky-400 hover:bg-sky-300 text-slate-950 px-3.5 py-2 rounded-xl text-xs font-bold shadow transition text-center whitespace-nowrap">
               📱 E-Detailing
             </button>
-            <button onclick="showTab('tp')" class="bg-amber-400 text-slate-950 px-3 py-2 rounded-lg text-xs font-bold shadow hover:bg-amber-300 text-center">
+            <button onclick="showTab('tp')" class="bg-amber-300 hover:bg-amber-200 text-slate-950 px-3.5 py-2 rounded-xl text-xs font-bold shadow transition text-center whitespace-nowrap">
               🗓️ Pending TPs (<span id="badge-pending-tp">0</span>)
             </button>
-            <button onclick="showTab('attendance')" class="bg-white text-teal-900 px-3 py-2 rounded-lg text-xs font-bold shadow hover:bg-teal-50 text-center">
+            <button onclick="showTab('attendance')" class="bg-white hover:bg-teal-50 text-teal-950 px-3.5 py-2 rounded-xl text-xs font-bold shadow transition text-center whitespace-nowrap">
               🕒 Leaves (<span id="badge-pending-lv">0</span>)
             </button>
-            <button onclick="showTab('orders')" class="bg-teal-700 border border-teal-500 text-white px-3 py-2 rounded-lg text-xs font-bold hover:bg-teal-600 text-center">
+            <button onclick="showTab('orders')" class="bg-emerald-700 hover:bg-emerald-600 border border-white/25 text-white px-3.5 py-2 rounded-xl text-xs font-bold shadow transition text-center whitespace-nowrap">
               + New GST Bill
             </button>
           </div>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
-          <div class="bg-white p-4 sm:p-5 rounded-xl shadow-sm border border-slate-200/80">
-            <div class="flex justify-between items-start gap-2">
+        <!-- 5 KPI Cards with Circular Icons & Inline SVG Sparklines -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+          <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 relative overflow-hidden">
+            <div class="flex items-start gap-3 relative z-10">
+              <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-sky-400 text-white flex items-center justify-center text-base shadow-sm flex-shrink-0">📊</div>
               <div class="min-w-0">
-                <p class="text-[11px] sm:text-xs font-semibold text-slate-500 uppercase truncate">Stock Units</p>
-                <p id="stat-stock" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">0</p>
-                <p id="stat-sku-count" class="text-[11px] text-teal-600 font-medium mt-1">7 Active SKUs</p>
+                <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wide">Stock Units</p>
+                <p id="stat-stock" class="text-xl font-extrabold text-slate-900 mt-0.5 leading-tight">0</p>
+                <p id="stat-sku-count" class="text-[11px] text-emerald-600 font-semibold mt-1">↑ 7 Formulations</p>
               </div>
-              <span class="p-2 bg-teal-50 text-teal-700 rounded-lg text-base sm:text-lg flex-shrink-0">💊</span>
             </div>
+            <svg class="absolute bottom-0 right-0 w-24 h-12 opacity-60 pointer-events-none" viewBox="0 0 100 40" preserveAspectRatio="none">
+              <path d="M0 38 Q20 30 35 22 T70 14 T100 6 L100 40 L0 40 Z" fill="#bae6fd" />
+              <path d="M0 38 Q20 30 35 22 T70 14 T100 6" fill="none" stroke="#38bdf8" stroke-width="2" />
+            </svg>
           </div>
 
-          <div class="bg-white p-4 sm:p-5 rounded-xl shadow-sm border border-slate-200/80">
-            <div class="flex justify-between items-start gap-2">
+          <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 relative overflow-hidden">
+            <div class="flex items-start gap-3 relative z-10">
+              <div class="w-10 h-10 rounded-full bg-gradient-to-br from-violet-500 to-indigo-500 text-white flex items-center justify-center text-base shadow-sm flex-shrink-0">🛒</div>
               <div class="min-w-0">
-                <p class="text-[11px] sm:text-xs font-semibold text-slate-500 uppercase truncate">Billed Sales</p>
-                <p id="stat-sales" class="text-xl sm:text-2xl font-extrabold text-indigo-700 mt-1 truncate">₹0</p>
-                <p id="stat-inv-count" class="text-[11px] text-slate-500 font-medium mt-1">0 GST Invoices</p>
+                <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wide">Billed Sales</p>
+                <p id="stat-sales" class="text-xl font-extrabold text-indigo-700 mt-0.5 leading-tight truncate">₹0</p>
+                <p id="stat-inv-count" class="text-[11px] text-indigo-600 font-semibold mt-1">↑ 0 GST Invoices</p>
               </div>
-              <span class="p-2 bg-indigo-50 text-indigo-700 rounded-lg text-base sm:text-lg flex-shrink-0">📈</span>
             </div>
+            <svg class="absolute bottom-0 right-0 w-24 h-12 opacity-60 pointer-events-none" viewBox="0 0 100 40" preserveAspectRatio="none">
+              <path d="M0 36 Q25 32 45 20 T75 18 T100 4 L100 40 L0 40 Z" fill="#ddd6fe" />
+              <path d="M0 36 Q25 32 45 20 T75 18 T100 4" fill="none" stroke="#8b5cf6" stroke-width="2" />
+            </svg>
           </div>
 
-          <div class="bg-white p-4 sm:p-5 rounded-xl shadow-sm border border-slate-200/80">
-            <div class="flex justify-between items-start gap-2">
+          <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 relative overflow-hidden">
+            <div class="flex items-start gap-3 relative z-10">
+              <div class="w-10 h-10 rounded-full bg-gradient-to-br from-emerald-500 to-teal-400 text-white flex items-center justify-center text-base shadow-sm flex-shrink-0">✓</div>
               <div class="min-w-0">
-                <p class="text-[11px] sm:text-xs font-semibold text-slate-500 uppercase truncate">Collected</p>
-                <p id="stat-collected" class="text-xl sm:text-2xl font-extrabold text-emerald-600 mt-1 truncate">₹0</p>
-                <p id="stat-recovery-rate" class="text-[11px] text-emerald-700 font-medium mt-1">0% Recovery</p>
+                <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wide">Collected</p>
+                <p id="stat-collected" class="text-xl font-extrabold text-emerald-600 mt-0.5 leading-tight truncate">₹0</p>
+                <p id="stat-recovery-rate" class="text-[11px] text-emerald-600 font-semibold mt-1">0% Collection Rate</p>
               </div>
-              <span class="p-2 bg-emerald-50 text-emerald-700 rounded-lg text-base sm:text-lg flex-shrink-0">💰</span>
             </div>
+            <svg class="absolute bottom-0 right-0 w-24 h-12 opacity-60 pointer-events-none" viewBox="0 0 100 40" preserveAspectRatio="none">
+              <path d="M0 35 Q20 26 40 24 T70 12 T100 6 L100 40 L0 40 Z" fill="#a7f3d0" />
+              <path d="M0 35 Q20 26 40 24 T70 12 T100 6" fill="none" stroke="#10b981" stroke-width="2" />
+            </svg>
           </div>
 
-          <div class="bg-white p-4 sm:p-5 rounded-xl shadow-sm border border-slate-200/80">
-            <div class="flex justify-between items-start gap-2">
+          <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 relative overflow-hidden">
+            <div class="flex items-start gap-3 relative z-10">
+              <div class="w-10 h-10 rounded-full bg-gradient-to-br from-amber-400 to-orange-400 text-white flex items-center justify-center text-base shadow-sm flex-shrink-0">🔒</div>
               <div class="min-w-0">
-                <p class="text-[11px] sm:text-xs font-semibold text-slate-500 uppercase truncate">Market Due</p>
-                <p id="stat-pending" class="text-xl sm:text-2xl font-extrabold text-rose-600 mt-1 truncate">₹0</p>
-                <p class="text-[11px] text-rose-600 font-medium mt-1">Receivables Due</p>
+                <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wide">Market Due</p>
+                <p id="stat-pending" class="text-xl font-extrabold text-rose-600 mt-0.5 leading-tight truncate">₹0</p>
+                <p class="text-[11px] text-rose-500 font-semibold mt-1">Receivables Due</p>
               </div>
-              <span class="p-2 bg-rose-50 text-rose-700 rounded-lg text-base sm:text-lg flex-shrink-0">⏳</span>
             </div>
+            <svg class="absolute bottom-0 right-0 w-24 h-12 opacity-60 pointer-events-none" viewBox="0 0 100 40" preserveAspectRatio="none">
+              <path d="M0 36 Q30 30 50 22 T80 12 T100 5 L100 40 L0 40 Z" fill="#fed7aa" />
+              <path d="M0 36 Q30 30 50 22 T80 12 T100 5" fill="none" stroke="#fb923c" stroke-width="2" />
+            </svg>
           </div>
 
-          <div class="col-span-2 lg:col-span-1 bg-white p-4 sm:p-5 rounded-xl shadow-sm border border-slate-200/80">
-            <div class="flex justify-between items-start gap-2">
+          <div class="sm:col-span-2 lg:col-span-1 bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80 relative overflow-hidden">
+            <div class="flex items-start gap-3 relative z-10">
+              <div class="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-500 to-blue-500 text-white flex items-center justify-center text-base shadow-sm flex-shrink-0">📞</div>
               <div class="min-w-0">
-                <p class="text-[11px] sm:text-xs font-semibold text-slate-500 uppercase truncate">Geo-Verified Calls</p>
-                <p id="stat-visits" class="text-xl sm:text-2xl font-extrabold text-blue-700 mt-1">0</p>
-                <p class="text-[11px] text-blue-600 font-medium mt-1">10m Geofence Passed</p>
+                <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wide">Geo-Verified Calls</p>
+                <p id="stat-visits" class="text-xl font-extrabold text-indigo-800 mt-0.5 leading-tight">0</p>
+                <p class="text-[11px] text-indigo-600 font-semibold mt-1">↑ 10m Geofence Passed</p>
               </div>
-              <span class="p-2 bg-blue-50 text-blue-700 rounded-lg text-base sm:text-lg flex-shrink-0">📍</span>
             </div>
+            <svg class="absolute bottom-0 right-0 w-24 h-12 opacity-60 pointer-events-none" viewBox="0 0 100 40" preserveAspectRatio="none">
+              <path d="M0 34 Q25 22 45 26 T75 10 T100 8 L100 40 L0 40 Z" fill="#c7d2fe" />
+              <path d="M0 34 Q25 22 45 26 T75 10 T100 8" fill="none" stroke="#6366f1" stroke-width="2" />
+            </svg>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-          <div class="bg-white p-4 sm:p-5 rounded-xl shadow-sm border border-slate-200/80">
-            <div class="flex justify-between items-center mb-4">
-              <h3 class="font-bold text-slate-800 text-sm sm:text-base">Product-Wise Live Inventory &amp; PTR Value</h3>
-              <span class="text-xs text-teal-700 font-semibold">Formulations</span>
+        <!-- Middle Row: Inventory Bars & Collection Health -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
+          <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80">
+            <div class="flex justify-between items-center mb-3">
+              <h3 class="font-bold text-slate-900 text-sm sm:text-base flex items-center gap-2">
+                <span class="w-7 h-7 rounded-full bg-sky-100 text-sky-600 flex items-center justify-center text-xs">📊</span>
+                Product-Wise Live Inventory &amp; PTR Value
+              </h3>
+              <button onclick="showTab('inventory')" class="px-3 py-1 rounded-full bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-bold border border-sky-200 transition">View Details →</button>
             </div>
-            <div id="dash-product-bars" class="space-y-3 text-xs"></div>
+            <div class="flex items-center gap-4 text-[11px] font-semibold text-slate-500 mb-4">
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>Formulations</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>PTR Value (₹)</span>
+            </div>
+            <div id="dash-product-bars" class="space-y-3.5 text-xs"></div>
           </div>
 
-          <div class="bg-white p-4 sm:p-5 rounded-xl shadow-sm border border-slate-200/80">
+          <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80">
             <div class="flex justify-between items-center mb-4">
-              <h3 class="font-bold text-slate-800 text-sm sm:text-base">Stockist &amp; Chemist Collection Health</h3>
-              <span class="text-xs text-indigo-700 font-semibold">Live Ledger</span>
+              <h3 class="font-bold text-slate-900 text-sm sm:text-base flex items-center gap-2">
+                <span class="w-7 h-7 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center text-xs">👥</span>
+                Stockist &amp; Chemist Collection Health
+              </h3>
+              <span class="px-3 py-0.5 rounded-full bg-sky-50 text-sky-700 text-xs font-bold border border-sky-200">Live</span>
             </div>
-            <div id="dash-party-bars" class="space-y-3.5 text-xs"></div>
+            <div id="dash-party-bars" class="space-y-4 text-xs max-h-72 overflow-y-auto pr-2"></div>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-          <div class="bg-white p-4 sm:p-5 rounded-xl shadow-sm border border-slate-200/80">
-            <h3 class="font-bold text-slate-800 mb-3 text-sm sm:text-base">⚠️ Near-Expiry Batch Alerts (Within 90 Days)</h3>
-            <div id="expiry-alerts" class="space-y-2 text-xs"></div>
+        <!-- Bottom Row: Near-Expiry Alerts & Recent Geofence Check-Ins -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
+          <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80">
+            <div class="flex justify-between items-center mb-3">
+              <h3 class="font-bold text-slate-900 text-sm sm:text-base flex items-center gap-2">
+                <span>🔔</span> Near-Expiry Batch Alerts (Within 90 Days)
+              </h3>
+              <button onclick="showTab('inventory')" class="text-xs font-bold text-sky-700 hover:underline">View all →</button>
+            </div>
+            <div id="expiry-alerts" class="space-y-2.5 text-xs"></div>
           </div>
 
-          <div class="bg-white p-4 sm:p-5 rounded-xl shadow-sm border border-slate-200/80">
-            <h3 class="font-bold text-slate-800 mb-3 text-sm sm:text-base">📍 Recent 10m Geofence MR Check-Ins</h3>
+          <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/80">
+            <div class="flex justify-between items-center mb-3">
+              <h3 class="font-bold text-slate-900 text-sm sm:text-base flex items-center gap-2">
+                <span>📍</span> Recent 10m Geofence MR Check-Ins
+              </h3>
+              <button onclick="showTab('dcr')" class="text-xs font-bold text-sky-700 hover:underline">View all →</button>
+            </div>
             <div id="dash-recent-dcr" class="space-y-2.5 text-xs"></div>
           </div>
         </div>
@@ -302,8 +377,12 @@
             <option value="5">GST 5%</option>
             <option value="18">GST 18%</option>
           </select>
+          <input type="hidden" id="edit-product-id" value="" />
           <input required name="stock_qty" type="number" placeholder="Opening Stock Qty" class="border p-2.5 rounded-lg" />
-          <button type="submit" class="bg-teal-700 text-white py-2.5 rounded-lg font-semibold hover:bg-teal-800">+ Add Batch</button>
+          <div class="flex gap-2">
+            <button type="submit" id="btn-save-product" class="flex-1 bg-teal-700 text-white py-2.5 rounded-lg font-semibold hover:bg-teal-800">+ Add Batch</button>
+            <button type="button" id="btn-cancel-product-edit" onclick="resetProductForm()" class="hidden px-3 py-2.5 rounded-lg bg-slate-300 text-slate-800 font-semibold hover:bg-slate-400">Cancel</button>
+          </div>
         </form>
         <div class="bg-white rounded-xl shadow-sm table-wrap border border-slate-200">
           <table class="w-full min-w-[760px] text-sm text-left">
@@ -342,14 +421,20 @@
             <option value="">Map Nearby Chemist (Optional)</option>
           </select>
 
+          <input type="hidden" id="edit-party-id" value="" />
           <input required id="party-lat" name="latitude" placeholder="Tagged Latitude" class="border p-2.5 rounded-lg bg-slate-50 font-mono text-xs" />
           <input required id="party-lng" name="longitude" placeholder="Tagged Longitude" class="border p-2.5 rounded-lg bg-slate-50 font-mono text-xs" />
           <button type="button" onclick="fillCurrentGPSForParty()" class="bg-blue-600 text-white py-2.5 rounded-lg font-medium hover:bg-blue-700">
             📍 Capture Current GPS
           </button>
-          <button type="submit" class="bg-teal-700 text-white py-2.5 rounded-lg font-medium hover:bg-teal-800">
-            + Save Geo-Tagged Record
-          </button>
+          <div class="flex gap-2">
+            <button type="submit" id="btn-save-party" class="flex-1 bg-teal-700 text-white py-2.5 rounded-lg font-medium hover:bg-teal-800">
+              + Save Geo-Tagged Record
+            </button>
+            <button type="button" id="btn-cancel-party-edit" onclick="resetPartyForm()" class="hidden px-3 py-2.5 rounded-lg bg-slate-300 text-slate-800 font-medium hover:bg-slate-400">
+              Cancel
+            </button>
+          </div>
         </form>
 
         <div class="bg-white rounded-xl shadow-sm table-wrap border border-slate-200">
@@ -484,7 +569,6 @@
           <button type="submit" class="sm:col-span-2 lg:col-span-1 bg-teal-700 text-white py-2.5 rounded-lg font-semibold hover:bg-teal-800">+ Submit TP</button>
         </form>
 
-        <!-- Scrollable Responsive Calendar Wrapper -->
         <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
           <div class="p-3.5 sm:p-4 bg-teal-950 text-white flex flex-col sm:flex-row justify-between items-center gap-3">
             <div class="flex items-center gap-2">
@@ -739,7 +823,22 @@
             <option value="Board of Directors">Reports To: Board / HQ</option>
           </select>
           <input required name="territory" placeholder="Assigned Zone / HQ" class="border p-2.5 rounded-lg" />
-          <button type="submit" class="sm:col-span-2 lg:col-span-7 bg-teal-700 text-white py-2.5 rounded-lg font-semibold hover:bg-teal-800">+ Add Senior / Field Member</button>
+          <div>
+            <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Date of Birth</label>
+            <input name="dob" type="date" class="w-full border p-2 rounded-lg text-xs" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Date of Joining</label>
+            <input name="doj" type="date" class="w-full border p-2 rounded-lg text-xs" />
+          </div>
+          <input name="mobile" type="tel" maxlength="10" placeholder="Mobile Number (10-digit)" class="border p-2.5 rounded-lg" />
+          <input name="aadhar_no" type="text" maxlength="12" placeholder="Aadhaar Number (12-digit)" class="border p-2.5 rounded-lg" />
+          <input name="pan_no" type="text" maxlength="10" placeholder="PAN Number (e.g. ABCDE1234F)" class="border p-2.5 rounded-lg uppercase" />
+          <input type="hidden" id="edit-user-id" value="" />
+          <div class="sm:col-span-2 lg:col-span-7 flex gap-2">
+            <button type="submit" id="btn-save-user" class="flex-1 bg-teal-700 text-white py-2.5 rounded-lg font-semibold hover:bg-teal-800">+ Add Senior / Field Member</button>
+            <button type="button" id="btn-cancel-user-edit" onclick="resetUserForm()" class="hidden px-5 py-2.5 rounded-lg bg-slate-300 text-slate-800 font-semibold hover:bg-slate-400">Cancel</button>
+          </div>
         </form>
         <div class="bg-white rounded-xl shadow-sm table-wrap border border-slate-200">
           <table class="w-full min-w-[820px] text-sm text-left">
@@ -750,7 +849,10 @@
                 <th class="p-3">Designation / Role</th>
                 <th class="p-3">Reporting Senior</th>
                 <th class="p-3">Zone / Region / HQ</th>
+                <th class="p-3">DOB / DOJ</th>
+                <th class="p-3">Mobile / Aadhaar / PAN</th>
                 <th class="p-3">Assign Senior</th>
+                <th class="p-3">Actions</th>
               </tr>
             </thead>
             <tbody id="table-users" class="divide-y"></tbody>
@@ -805,6 +907,11 @@
         <div class="flex justify-between gap-2 py-1.5 border-b"><span class="text-slate-500">Username / ID:</span><strong id="prof-modal-user" class="font-mono text-right"></strong></div>
         <div class="flex justify-between gap-2 py-1.5 border-b"><span class="text-slate-500">Gender Profile:</span><strong id="prof-modal-gender" class="text-right"></strong></div>
         <div class="flex justify-between gap-2 py-1.5 border-b"><span class="text-slate-500">Assigned Territory:</span><strong id="prof-modal-territory" class="text-right"></strong></div>
+        <div class="flex justify-between gap-2 py-1.5 border-b"><span class="text-slate-500">Date of Birth:</span><strong id="prof-modal-dob" class="text-right"></strong></div>
+        <div class="flex justify-between gap-2 py-1.5 border-b"><span class="text-slate-500">Date of Joining:</span><strong id="prof-modal-doj" class="text-right"></strong></div>
+        <div class="flex justify-between gap-2 py-1.5 border-b"><span class="text-slate-500">Mobile Number:</span><strong id="prof-modal-mobile" class="text-right"></strong></div>
+        <div class="flex justify-between gap-2 py-1.5 border-b"><span class="text-slate-500">Aadhaar Number:</span><strong id="prof-modal-aadhar" class="font-mono text-right"></strong></div>
+        <div class="flex justify-between gap-2 py-1.5 border-b"><span class="text-slate-500">PAN Number:</span><strong id="prof-modal-pan" class="font-mono uppercase text-right"></strong></div>
         <div class="flex justify-between gap-2 py-1.5 border-b"><span class="text-slate-500">Reporting Manager:</span><strong id="prof-modal-senior" class="text-teal-800 text-right"></strong></div>
         <div class="flex justify-between gap-2 py-1.5"><span class="text-slate-500">Company Division:</span><strong class="text-right">PharmaSync Healthcare Pvt. Ltd.</strong></div>
       </div>
@@ -892,6 +999,49 @@
       if (el) el.innerText = val;
     }
 
+    // Check today's birthdays (matches MM-DD of user.dob with today's date)
+    function renderBirthdayWidget(users) {
+      const box = document.getElementById('sidebar-birthday-box');
+      const list = document.getElementById('sidebar-birthday-list');
+      if (!box || !list || !Array.isArray(users)) return;
+
+      const today = new Date();
+      const todayMMDD = `${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+
+      const birthdayUsers = users.filter(u => {
+        if (!u.dob) return false;
+        return u.dob.slice(5, 10) === todayMMDD;
+      });
+
+      if (birthdayUsers.length === 0) {
+        box.classList.add('hidden');
+        return;
+      }
+
+      list.innerHTML = birthdayUsers.map(u => `
+        <div class="flex items-center gap-2 bg-white/10 rounded-xl px-2.5 py-1.5 border border-white/10">
+          <img src="${getAvatarUrl(u.gender, u.full_name)}" alt="${u.full_name}" class="w-7 h-7 rounded-full border border-amber-300 bg-white flex-shrink-0" />
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-white truncate">🎉 ${u.full_name}</p>
+            <p class="text-[10px] text-amber-200/90 truncate">${u.role} • ${u.territory || 'HQ'}</p>
+          </div>
+        </div>
+      `).join('');
+
+      box.classList.remove('hidden');
+    }
+
+    // Live Date & Clock Pill in Hero Banner
+    function updateHeroClock() {
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+      setText('live-date-pill', `📅 Today: ${dateStr}`);
+      setText('live-time-pill', `🕒 ${timeStr}`);
+    }
+    updateHeroClock();
+    setInterval(updateHeroClock, 30000);
+
     // Mobile Sidebar Drawer Toggle
     function toggleMobileSidebar(open) {
       const sidebar = document.getElementById('app-sidebar');
@@ -905,28 +1055,24 @@
       }
     }
 
-    // Time-based Greeting ("Hi Good morning/afternoon/evening/night <User Name>")
+    // Time-based Greeting
     function getTimeBasedGreeting(fullName) {
       const hour = new Date().getHours();
-      let wish = 'Good night';
+      let wish = 'Good Night';
       let icon = '🌙';
 
       if (hour >= 5 && hour < 12) {
-        wish = 'Good morning';
+        wish = 'Good Morning';
         icon = '☀️';
       } else if (hour >= 12 && hour < 17) {
-        wish = 'Good afternoon';
+        wish = 'Good Afternoon';
         icon = '🌤️';
       } else if (hour >= 17 && hour < 21) {
-        wish = 'Good evening';
+        wish = 'Good Evening';
         icon = '🌆';
       }
 
-      return {
-        message: `Hi ${wish} ${fullName}`,
-        wish,
-        icon
-      };
+      return { message: `Hi ${wish} ${fullName}`, wish, icon };
     }
 
     function triggerLoginGreeting(fullName, speakOut = true) {
@@ -1023,21 +1169,18 @@
           <text x="167" y="230" font-family="Arial, sans-serif" font-size="14" fill="#1e293b" text-anchor="middle">at target receptor site</text>
           <text x="167" y="275" font-family="Arial, sans-serif" font-size="28" font-weight="bold" fill="#0284c7" text-anchor="middle">98.4%</text>
           <text x="167" y="300" font-family="Arial, sans-serif" font-size="13" fill="#475569" text-anchor="middle">Clinical Response Rate</text>
-
           <rect x="322" y="120" width="255" height="250" rx="14" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
           <text x="449" y="165" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#15803d" text-anchor="middle">2. FAST RECOVERY</text>
           <text x="449" y="205" font-family="Arial, sans-serif" font-size="14" fill="#1e293b" text-anchor="middle">Significant symptom</text>
           <text x="449" y="230" font-family="Arial, sans-serif" font-size="14" fill="#1e293b" text-anchor="middle">reduction from Day 1</text>
           <text x="449" y="275" font-family="Arial, sans-serif" font-size="28" font-weight="bold" fill="#15803d" text-anchor="middle">2X Faster</text>
           <text x="449" y="300" font-family="Arial, sans-serif" font-size="13" fill="#475569" text-anchor="middle">Patient Relief Score</text>
-
           <rect x="605" y="120" width="255" height="250" rx="14" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
           <text x="732" y="165" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#b45309" text-anchor="middle">3. SAFE PROFILE</text>
           <text x="732" y="205" font-family="Arial, sans-serif" font-size="14" fill="#1e293b" text-anchor="middle">Well tolerated in</text>
           <text x="732" y="230" font-family="Arial, sans-serif" font-size="14" fill="#1e293b" text-anchor="middle">co-morbid patients</text>
           <text x="732" y="275" font-family="Arial, sans-serif" font-size="28" font-weight="bold" fill="#b45309" text-anchor="middle">Zero</text>
           <text x="732" y="300" font-family="Arial, sans-serif" font-size="13" fill="#475569" text-anchor="middle">Dose Dumping Risk</text>
-
           <rect x="40" y="395" width="820" height="65" rx="10" fill="#0f172a"/>
           <text x="450" y="434" font-family="Arial, sans-serif" font-size="17" font-weight="bold" fill="#38bdf8" text-anchor="middle">Composition: ${prod.salt} • Slide 2 of 3</text>
         </svg>
@@ -1054,7 +1197,6 @@
           <text x="65" y="232" font-family="Arial, sans-serif" font-size="15" fill="#1e293b">• Recommended Dose: OD / BD as directed</text>
           <text x="65" y="264" font-family="Arial, sans-serif" font-size="15" fill="#1e293b">• Safe for Adult &amp; Geriatric Care</text>
           <text x="65" y="296" font-family="Arial, sans-serif" font-size="15" fill="#1e293b">• Store in a cool, dry place below 25°C</text>
-
           <rect x="460" y="120" width="400" height="270" rx="14" fill="#eef2ff" stroke="#4f46e5" stroke-width="2"/>
           <text x="485" y="160" font-family="Arial, sans-serif" font-size="19" font-weight="bold" fill="#3730a3">PACKING &amp; COMMERCIAL DETAILS</text>
           <text x="485" y="202" font-family="Arial, sans-serif" font-size="16" fill="#1e293b">• Current Batch No: ${prod.batch_no}</text>
@@ -1062,7 +1204,6 @@
           <text x="485" y="270" font-family="Arial, sans-serif" font-size="16" fill="#1e293b">• M.R.P.: ₹${prod.mrp} (Incl. of all taxes)</text>
           <text x="485" y="304" font-family="Arial, sans-serif" font-size="16" fill="#1e293b">• P.T.R.: ₹${prod.ptr} | GST Slab: ${prod.gst_percent}%</text>
           <text x="485" y="344" font-family="Arial, sans-serif" font-size="15" font-weight="bold" fill="#15803d">✔ Available at All Leading Chemists</text>
-
           <text x="450" y="455" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#0f766e" text-anchor="middle">Thank You Doctor! For Your Valuable Prescription Support • Slide 3 of 3</text>
         </svg>
       `);
@@ -1143,6 +1284,11 @@
       setText('prof-modal-user', currentUser.username);
       setText('prof-modal-gender', currentUser.gender || 'Male');
       setText('prof-modal-territory', currentUser.territory);
+      setText('prof-modal-dob', currentUser.dob || '-');
+      setText('prof-modal-doj', currentUser.doj || '-');
+      setText('prof-modal-mobile', currentUser.mobile || '-');
+      setText('prof-modal-aadhar', currentUser.aadhar_no || '-');
+      setText('prof-modal-pan', currentUser.pan_no || '-');
       setText('prof-modal-senior', currentUser.reports_to || 'HQ');
       document.getElementById('profile-modal').classList.remove('hidden');
     }
@@ -1202,8 +1348,8 @@
       document.getElementById('mobile-top-avatar').src = avatarSrc;
       setText('mobile-top-role', currentUser.role);
       setText('user-display-name', currentUser.full_name);
-      setText('user-display-role', `${currentUser.role} • ${currentUser.territory}`);
-      setText('dash-welcome-sub', `Logged in as ${currentUser.full_name} (${currentUser.role}) — Reports To: ${currentUser.reports_to || 'HQ'}`);
+      setText('user-display-role', `${currentUser.role} - ${currentUser.territory}`);
+      setText('dash-welcome-sub', `Logged in as ${currentUser.full_name} (${currentUser.role}) - Reports To: ${currentUser.reports_to || 'HQ'}`);
 
       document.querySelectorAll('.nav-btn').forEach(btn => {
         const allowedRoles = btn.getAttribute('data-roles').split(',');
@@ -1520,8 +1666,12 @@
 
       document.querySelectorAll('.nav-btn').forEach(btn => {
         const isActive = btn.getAttribute('data-tab') === tabName;
-        btn.classList.toggle('bg-teal-800', isActive);
+        btn.classList.toggle('bg-gradient-to-r', isActive);
+        btn.classList.toggle('from-teal-500', isActive);
+        btn.classList.toggle('to-emerald-500', isActive);
+        btn.classList.toggle('shadow-md', isActive);
         btn.classList.toggle('font-bold', isActive);
+        btn.classList.toggle('text-white', isActive);
       });
       toggleMobileSidebar(false);
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1695,14 +1845,18 @@
     // --- LOAD ALL DATA ---
     async function loadAllData() {
       if (!currentUser) return;
+      try {
+        const bdayUsers = await (await fetch('/api/users')).json();
+        renderBirthdayWidget(bdayUsers);
+      } catch (e) {}
       const isTopSenior = ['Admin', 'NSM', 'ZSM'].includes(currentUser.role);
       const isManager = ['Admin', 'NSM', 'ZSM', 'RSM', 'ASM'].includes(currentUser.role);
 
       const dash = await (await fetch('/api/dashboard')).json();
       setText('stat-stock', (dash.totalStock || 0).toLocaleString());
-      setText('stat-sku-count', `${dash.totalProducts || 0} Formulations`);
+      setText('stat-sku-count', `↑ ${dash.totalProducts || 0} Formulations`);
       setText('stat-sales', '₹' + (dash.totalSales || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 }));
-      setText('stat-inv-count', `${dash.totalInvoices || 0} GST Invoices`);
+      setText('stat-inv-count', `↑ ${dash.totalInvoices || 0} GST Invoices`);
       setText('stat-collected', '₹' + (dash.totalCollected || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 }));
       const recRate = dash.totalSales > 0 ? Math.round((dash.totalCollected / dash.totalSales) * 100) : 0;
       setText('stat-recovery-rate', `${recRate}% Collection Rate`);
@@ -1725,9 +1879,12 @@
       allProducts.forEach(p => {
         const daysToExpiry = Math.ceil((new Date(p.expiry_date) - new Date()) / (1000 * 60 * 60 * 24));
         if (daysToExpiry <= 90) {
-          alerts.push(`<div class="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-900 flex flex-wrap justify-between items-center gap-1">
-            <span>⚠️ <b>${p.name}</b> (Batch: ${p.batch_no})</span>
-            <span class="font-bold">Exp: ${p.expiry_date} (${daysToExpiry} days)</span>
+          alerts.push(`<div class="p-3 rounded-xl bg-rose-50/90 border border-rose-200/80 text-rose-900 flex flex-wrap justify-between items-center gap-2">
+            <span class="flex items-center gap-2">
+              <span class="text-amber-500 text-sm">⚠️</span>
+              <span><b>${p.name}</b> <span class="text-slate-600">(Batch: ${p.batch_no})</span></span>
+            </span>
+            <span class="font-bold text-rose-700 whitespace-nowrap">📅 Exp: ${p.expiry_date} (${daysToExpiry} days)</span>
           </div>`);
         }
 
@@ -1735,11 +1892,11 @@
         const stockVal = (p.stock_qty * p.ptr).toLocaleString('en-IN');
         dashProdBars.innerHTML += `<div>
           <div class="flex justify-between gap-2 mb-1">
-            <span class="font-semibold text-slate-700 truncate">${p.name} <span class="text-slate-400 font-normal">(${p.batch_no})</span></span>
-            <span class="font-bold text-teal-800 whitespace-nowrap">${p.stock_qty} u <span class="text-slate-400 font-normal">(₹${stockVal})</span></span>
+            <span class="font-bold text-slate-800 truncate">${p.name} <span class="text-sky-600 font-semibold">(${p.batch_no})</span></span>
+            <span class="font-bold text-sky-600 whitespace-nowrap">${p.stock_qty} u <span class="text-emerald-600 font-semibold">(₹${stockVal})</span></span>
           </div>
-          <div class="w-full bg-slate-100 rounded-full h-2">
-            <div class="bg-teal-600 h-2 rounded-full" style="width: ${pct}%"></div>
+          <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+            <div class="bg-gradient-to-r from-sky-500 to-cyan-400 h-2.5 rounded-full" style="width: ${pct}%"></div>
           </div>
         </div>`;
 
@@ -1750,11 +1907,14 @@
           <td class="p-3 whitespace-nowrap">₹${p.mrp} / ₹${p.ptr}</td>
           <td class="p-3 whitespace-nowrap">${p.gst_percent}%</td>
           <td class="p-3 font-bold whitespace-nowrap">${p.stock_qty}</td>
-          <td class="p-3 whitespace-nowrap">${isTopSenior ? `<button onclick="deleteRecord('/api/products/${p.id}')" class="text-red-600 text-xs font-semibold hover:underline">Delete</button>` : '-'}</td>
+          <td class="p-3 space-x-2 whitespace-nowrap">
+            ${currentUser.role === 'Admin' ? `<button onclick="editProduct(${p.id})" class="bg-amber-100 text-amber-800 px-2 py-1 rounded text-xs font-medium hover:bg-amber-200">✏️ Edit</button>` : ''}
+            ${isTopSenior ? `<button onclick="deleteRecord('/api/products/${p.id}')" class="text-red-600 text-xs font-semibold hover:underline">Delete</button>` : (currentUser.role === 'Admin' ? '' : '-')}
+          </td>
         </tr>`;
         cartSelect.innerHTML += `<option value="${p.id}">${p.name} - ${p.batch_no} (Stock: ${p.stock_qty} | PTR: ₹${p.ptr})</option>`;
       });
-      document.getElementById('expiry-alerts').innerHTML = alerts.length ? alerts.join('') : '<p class="text-emerald-700">✅ All product batches have safe expiry timelines.</p>';
+      document.getElementById('expiry-alerts').innerHTML = alerts.length ? alerts.join('') : '<p class="text-emerald-700 font-medium">✅ All product batches have safe expiry timelines.</p>';
 
       renderDCRCatalogue();
       renderEDetailingGrid();
@@ -1820,6 +1980,7 @@
           <td class="p-3.5 align-top font-medium text-slate-700 whitespace-nowrap">${doc.area}</td>
           <td class="p-3.5 align-top">${coordBadge}</td>
           <td class="p-3.5 align-top space-x-2 whitespace-nowrap">
+            ${currentUser.role === 'Admin' ? `<button onclick="editParty(${doc.id})" class="bg-amber-100 text-amber-800 px-2 py-1 rounded text-xs font-medium hover:bg-amber-200">✏️ Edit</button>` : ''}
             ${isTopSenior ? `<button onclick="retagPartyHere(${doc.id}, '${doc.name}')" class="bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs font-medium">📍 Tag Here</button>` : ''}
             ${isTopSenior ? `<button onclick="deleteRecord('/api/parties/${doc.id}')" class="text-red-600 text-xs font-semibold hover:underline">Delete</button>` : '-'}
           </td>
@@ -1855,6 +2016,7 @@
           <td class="p-3.5 align-top font-medium text-slate-700 whitespace-nowrap">${pt.area}</td>
           <td class="p-3.5 align-top">${coordBadge}</td>
           <td class="p-3.5 align-top space-x-2 whitespace-nowrap">
+            ${currentUser.role === 'Admin' ? `<button onclick="editParty(${pt.id})" class="bg-amber-100 text-amber-800 px-2 py-1 rounded text-xs font-medium hover:bg-amber-200">✏️ Edit</button>` : ''}
             ${isTopSenior ? `<button onclick="retagPartyHere(${pt.id}, '${pt.name}')" class="bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs font-medium">📍 Tag Here</button>` : ''}
             ${isTopSenior ? `<button onclick="deleteRecord('/api/parties/${pt.id}')" class="text-red-600 text-xs font-semibold hover:underline">Delete</button>` : '-'}
           </td>
@@ -1867,12 +2029,15 @@
       const dcrUrl = currentUser.role === 'MR' ? `/api/dcr?role=MR&mr_name=${encodeURIComponent(currentUser.full_name)}` : '/api/dcr';
       const dcrs = await (await fetch(dcrUrl)).json();
       document.getElementById('dash-recent-dcr').innerHTML = dcrs.slice(0, 4).map(d => `
-        <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex justify-between items-center gap-2">
-          <div class="min-w-0">
-            <p class="font-bold text-slate-800 truncate">${d.mr_name} <span class="font-normal text-slate-500">visited</span> ${d.party_name}</p>
-            <p class="text-[11px] text-slate-500 truncate">${d.visit_date} • Detailed: <b>${d.detailed_products || '-'}</b></p>
+        <div class="p-3 rounded-xl bg-slate-50/90 border border-slate-200/80 flex justify-between items-center gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <img src="${getAvatarUrl('', d.mr_name)}" class="w-9 h-9 rounded-full border border-slate-200 bg-white flex-shrink-0" />
+            <div class="min-w-0">
+              <p class="font-bold text-slate-800 truncate">${d.mr_name} <span class="font-normal text-slate-500">visited</span> ${d.party_name}</p>
+              <p class="text-[11px] text-slate-500 truncate">${d.visit_date} • Detailed: <b class="text-slate-700">${d.detailed_products || '-'}</b></p>
+            </div>
           </div>
-          <span class="px-2 py-1 rounded bg-emerald-100 text-emerald-800 font-bold text-[11px] flex-shrink-0">✅ ${d.distance_meters ?? 0}m</span>
+          <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[11px] flex-shrink-0">📍 ${d.distance_meters ?? 0}m</span>
         </div>
       `).join('');
 
@@ -1992,15 +2157,19 @@
 
       // Ledger & Dashboard Party Bars
       const ledger = await (await fetch('/api/ledger')).json();
-      document.getElementById('dash-party-bars').innerHTML = ledger.slice(0, 6).map(l => {
+      const sortedLedger = [...ledger].sort((a, b) => (b.balance - a.balance) || (b.billed - a.billed));
+      document.getElementById('dash-party-bars').innerHTML = sortedLedger.map(l => {
         const paidPct = l.billed > 0 ? Math.min(100, Math.round((l.paid / l.billed) * 100)) : 100;
         return `<div>
-          <div class="flex justify-between gap-2 mb-1">
-            <span class="font-semibold text-slate-700 truncate">${l.name} <span class="text-[10px] px-1.5 py-0.5 bg-slate-100 rounded">${l.type}</span></span>
-            <span class="font-bold whitespace-nowrap ${l.balance > 0 ? 'text-rose-600' : 'text-emerald-600'}">Due: ₹${l.balance.toLocaleString('en-IN')}</span>
+          <div class="flex justify-between items-center gap-2 mb-1.5">
+            <span class="font-bold text-slate-800 truncate flex items-center gap-2">
+              ${l.name}
+              <span class="text-[10px] font-semibold px-2 py-0.5 bg-sky-50 text-sky-700 rounded-full border border-sky-100">${l.type}</span>
+            </span>
+            <span class="px-2.5 py-0.5 rounded-full font-bold text-[11px] whitespace-nowrap ${l.balance > 0 ? 'bg-rose-50 text-rose-600 border border-rose-200' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}">Due: ₹${l.balance.toLocaleString('en-IN')}</span>
           </div>
-          <div class="w-full bg-rose-100 rounded-full h-2">
-            <div class="bg-emerald-500 h-2 rounded-full" style="width: ${paidPct}%"></div>
+          <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+            <div class="bg-gradient-to-r from-emerald-500 to-teal-400 h-2.5 rounded-full" style="width: ${paidPct}%"></div>
           </div>
         </div>`;
       }).join('');
@@ -2049,10 +2218,23 @@
             <td class="p-3"><span class="px-2 py-0.5 rounded text-xs font-bold bg-indigo-100 text-indigo-800">${u.role}</span></td>
             <td class="p-3 font-semibold text-teal-900">${u.reports_to || '-'}</td>
             <td class="p-3">${u.territory}</td>
+            <td class="p-3 text-xs leading-snug">
+              <div><span class="text-slate-500">DOB:</span> <strong>${u.dob || '-'}</strong></div>
+              <div><span class="text-slate-500">DOJ:</span> <strong class="text-teal-800">${u.doj || '-'}</strong></div>
+            </td>
+            <td class="p-3 text-xs leading-snug whitespace-nowrap">
+              <div><span class="text-slate-500">Mob:</span> <strong>${u.mobile || '-'}</strong></div>
+              <div><span class="text-slate-500">Aadhaar:</span> <span class="font-mono font-semibold">${u.aadhar_no || '-'}</span></div>
+              <div><span class="text-slate-500">PAN:</span> <span class="font-mono font-semibold uppercase">${u.pan_no || '-'}</span></div>
+            </td>
             <td class="p-3">
               <select onchange="assignSenior(${u.id}, this.value)" class="border p-1.5 rounded text-xs bg-slate-50">
                 ${seniorOptions}
               </select>
+            </td>
+            <td class="p-3 space-x-2 whitespace-nowrap">
+              ${currentUser.role === 'Admin' ? `<button onclick="editUser(${u.id})" class="bg-amber-100 text-amber-800 px-2 py-1 rounded text-xs font-medium hover:bg-amber-200">✏️ Edit</button>` : '-'}
+              ${currentUser.role === 'Admin' && u.username !== 'admin' ? `<button onclick="deleteRecord('/api/users/${u.id}')" class="text-red-600 text-xs font-semibold hover:underline">Delete</button>` : ''}
             </td>
           </tr>`;
         }).join('');
@@ -2071,8 +2253,30 @@
           data.detailed_products = Array.from(selectedCatalogueProducts).join(', ');
         }
 
-        const res = await fetch(endpoint, {
-          method: 'POST',
+        let url = endpoint;
+        let method = 'POST';
+        if (formId === 'form-product') {
+          const editProdId = document.getElementById('edit-product-id').value;
+          if (editProdId) {
+            url = `/api/products/${editProdId}`;
+            method = 'PUT';
+          }
+        } else if (formId === 'form-party') {
+          const editId = document.getElementById('edit-party-id').value;
+          if (editId) {
+            url = `/api/parties/${editId}`;
+            method = 'PUT';
+          }
+        } else if (formId === 'form-user') {
+          const editUserId = document.getElementById('edit-user-id').value;
+          if (editUserId) {
+            url = `/api/users/${editUserId}`;
+            method = 'PUT';
+          }
+        }
+
+        const res = await fetch(url, {
+          method,
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(data)
         });
@@ -2081,6 +2285,13 @@
 
         const savedMrName = document.getElementById('dcr-mr-name').value;
         e.target.reset();
+        if (formId === 'form-product') {
+          resetProductForm();
+        } else if (formId === 'form-party') {
+          resetPartyForm();
+        } else if (formId === 'form-user') {
+          resetUserForm();
+        }
         document.getElementById('tp-staff-name').value = currentUser.full_name;
         document.getElementById('tp-role').value = currentUser.role;
         document.getElementById('lv-staff-name').value = currentUser.full_name;
@@ -2094,6 +2305,121 @@
         }
         loadAllData();
       });
+    }
+
+        function editProduct(id) {
+      if (currentUser.role !== 'Admin') return alert('Only Admin can edit product batches.');
+      const prod = allProducts.find(p => p.id === id);
+      if (!prod) return;
+
+      const form = document.getElementById('form-product');
+      document.getElementById('edit-product-id').value = prod.id;
+      form.elements['name'].value = prod.name || '';
+      form.elements['salt'].value = prod.salt || '';
+      form.elements['hsn_code'].value = prod.hsn_code || '3004';
+      form.elements['batch_no'].value = prod.batch_no || '';
+      form.elements['expiry_date'].value = prod.expiry_date || '';
+      form.elements['mrp'].value = prod.mrp ?? '';
+      form.elements['ptr'].value = prod.ptr ?? '';
+      form.elements['gst_percent'].value = prod.gst_percent ?? 12;
+      form.elements['stock_qty'].value = prod.stock_qty ?? 0;
+
+      document.getElementById('btn-save-product').innerText = '💾 Update Batch';
+      document.getElementById('btn-cancel-product-edit').classList.remove('hidden');
+
+      form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      form.classList.add('ring-2', 'ring-amber-400');
+      setTimeout(() => form.classList.remove('ring-2', 'ring-amber-400'), 1200);
+    }
+
+    function resetProductForm() {
+      const form = document.getElementById('form-product');
+      form.reset();
+      document.getElementById('edit-product-id').value = '';
+      form.elements['hsn_code'].value = '3004';
+      document.getElementById('btn-save-product').innerText = '+ Add Batch';
+      document.getElementById('btn-cancel-product-edit').classList.add('hidden');
+    }
+
+    function editUser(id) {
+      if (currentUser.role !== 'Admin') return alert('Only Admin can edit staff records.');
+      const user = allUsers.find(u => u.id === id);
+      if (!user) return;
+
+      const form = document.getElementById('form-user');
+      document.getElementById('edit-user-id').value = user.id;
+      form.elements['full_name'].value = user.full_name || '';
+      form.elements['gender'].value = user.gender || 'Male';
+      form.elements['username'].value = user.username || '';
+      form.elements['username'].readOnly = true;
+      form.elements['username'].classList.add('bg-slate-100');
+      form.elements['password'].value = '';
+      form.elements['password'].required = false;
+      form.elements['password'].placeholder = 'New password (optional)';
+      form.elements['role'].value = user.role || 'MR';
+      form.elements['reports_to'].value = user.reports_to || 'Board of Directors';
+      form.elements['territory'].value = user.territory || '';
+      form.elements['dob'].value = user.dob || '';
+      form.elements['doj'].value = user.doj || '';
+      form.elements['mobile'].value = user.mobile || '';
+      form.elements['aadhar_no'].value = user.aadhar_no || '';
+      form.elements['pan_no'].value = user.pan_no || '';
+
+      document.getElementById('btn-save-user').innerText = '💾 Update Staff Member';
+      document.getElementById('btn-cancel-user-edit').classList.remove('hidden');
+
+      form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      form.classList.add('ring-2', 'ring-amber-400');
+      setTimeout(() => form.classList.remove('ring-2', 'ring-amber-400'), 1200);
+    }
+
+    function resetUserForm() {
+      const form = document.getElementById('form-user');
+      form.reset();
+      document.getElementById('edit-user-id').value = '';
+      form.elements['username'].readOnly = false;
+      form.elements['username'].classList.remove('bg-slate-100');
+      form.elements['password'].value = '1234';
+      form.elements['password'].required = true;
+      form.elements['password'].placeholder = 'Password';
+      document.getElementById('btn-save-user').innerText = '+ Add Senior / Field Member';
+      document.getElementById('btn-cancel-user-edit').classList.add('hidden');
+    }
+
+    function editParty(id) {
+      if (currentUser.role !== 'Admin') return alert('Only Admin can edit records.');
+      const party = allParties.find(p => p.id === id);
+      if (!party) return;
+
+      const form = document.getElementById('form-party');
+      document.getElementById('edit-party-id').value = party.id;
+      form.elements['type'].value = party.type;
+      toggleDoctorMappingFields();
+
+      form.elements['name'].value = party.name || '';
+      form.elements['area'].value = party.area || '';
+      form.elements['contact'].value = party.contact || '';
+      form.elements['specialty_or_gst'].value = party.specialty_or_gst || '';
+      form.elements['dl_no'].value = party.dl_no && party.dl_no !== '-' ? party.dl_no : '';
+      form.elements['mapped_chemist_id'].value = party.mapped_chemist_id || '';
+      document.getElementById('party-lat').value = party.latitude || '';
+      document.getElementById('party-lng').value = party.longitude || '';
+
+      document.getElementById('btn-save-party').innerText = '💾 Update Record';
+      document.getElementById('btn-cancel-party-edit').classList.remove('hidden');
+
+      form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      form.classList.add('ring-2', 'ring-amber-400');
+      setTimeout(() => form.classList.remove('ring-2', 'ring-amber-400'), 1200);
+    }
+
+    function resetPartyForm() {
+      const form = document.getElementById('form-party');
+      form.reset();
+      document.getElementById('edit-party-id').value = '';
+      toggleDoctorMappingFields();
+      document.getElementById('btn-save-party').innerText = '+ Save Geo-Tagged Record';
+      document.getElementById('btn-cancel-party-edit').classList.add('hidden');
     }
 
     bindForm('form-product', '/api/products');
